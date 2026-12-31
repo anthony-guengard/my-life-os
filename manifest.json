@@ -1,0 +1,18 @@
+{
+  "name": "My Life OS",
+  "short_name": "My Life OS",
+  "description": "Votre tableau de bord personnel — taches, projets, finances, contacts",
+  "id": "/my-life-os/",
+  "start_url": "./My_Life_OS_version_finale.html",
+  "scope": "./",
+  "lang": "fr",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0a1628",
+  "background_color": "#0a1628",
+  "categories": ["productivity", "lifestyle", "finance"],
+  "icons": [
+    { "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icone.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

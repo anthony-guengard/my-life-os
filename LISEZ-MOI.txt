@@ -1,0 +1,61 @@
+MY LIFE OS v3.0.0 - COMMENT LANCER L'APPLICATION
+=================================================
+
+Contenu du dossier
+  My_Life_OS_version_finale.html  l'application principale
+  manifest.json, icone.png        pour l'installer comme une appli (PWA)
+  Lancer My Life OS.command        lanceur Mac
+  Lancer My Life OS.bat            lanceur Windows
+  installer-linux.sh               installateur permanent Linux
+  outils/serveur.ps1               petit serveur local utilise par Windows
+
+L'application s'ouvre a l'adresse http://127.0.0.1:8765 (Mac/Linux) ou
+http://localhost:8765 (Windows). Rien n'est expose sur le reseau.
+
+---------------------------------------------------------------
+LINUX — INSTALLATION PERMANENTE (recommande)
+---------------------------------------------------------------
+1. Decompressez le zip et ouvrez un terminal dans le dossier.
+2. Lancez l'installateur UNE SEULE FOIS :
+     bash installer-linux.sh
+3. C'est fait ! Ensuite, pour ouvrir My Life OS :
+   - Tapez « my-life-os » dans un terminal
+   - Cherchez « My Life OS » dans le menu des applications
+   - Double-cliquez sur l'icone du Bureau (si cree)
+
+L'app est installee dans ~/.local/share/my-life-os/
+Pas besoin de garder le zip ou le dossier decompresse apres.
+
+---------------------------------------------------------------
+MAC
+---------------------------------------------------------------
+1. Decompressez le zip (double-clic) et rangez le dossier ou vous voulez.
+2. PREMIERE FOIS : clic droit (ou ctrl+clic) sur
+   « Lancer My Life OS.command » > Ouvrir > Ouvrir.
+3. Ensuite, un simple double-clic suffit.
+
+---------------------------------------------------------------
+WINDOWS
+---------------------------------------------------------------
+1. Clic droit sur le zip > Proprietes > cochez « Debloquer » > OK,
+   puis « Extraire tout ».
+2. Double-cliquez sur « Lancer My Life OS.bat ».
+3. L'application s'ouvre dans le navigateur.
+
+---------------------------------------------------------------
+INSTALLER COMME UNE APPLI (optionnel, tous systemes)
+---------------------------------------------------------------
+Dans Chrome ou Edge, une fois l'application ouverte : menu > « Installer
+My Life OS » (ou l'icone d'installation dans la barre d'adresse).
+
+---------------------------------------------------------------
+VOS DONNEES
+---------------------------------------------------------------
+Les donnees sont enregistrees automatiquement dans le navigateur
+utilise. Elles sont liees a l'adresse de l'appli : utilisez toujours
+le meme navigateur.
+
+NOUVEAU v3.0.0 :
+- Sauvegarde automatique toutes les heures (5 versions conservees)
+- Transfert entre navigateurs via code copie/colle
+- Export/Import JSON dans les Parametres
