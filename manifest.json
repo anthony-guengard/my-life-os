@@ -3,7 +3,7 @@
   "short_name": "My Life OS",
   "description": "Votre tableau de bord personnel — taches, projets, finances, contacts",
   "id": "/my-life-os/",
-  "start_url": "./My_Life_OS_version_finale.html",
+  "start_url": "./index.html",
   "scope": "./",
   "lang": "fr",
   "display": "standalone",
