@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root,[data-theme="dark"]{
   --bg:#091520;--panel:#0d1f30;--panel2:#112a3e;--card:#0f2538;--line:#1a3a55;
@@ -28,11 +29,20 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:14px/1.5 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;transition:background .3s,color .3s}
+.h1,.brand,.stat-value,.chart-title,.modalhead h2,.settings-section h3,.recap h4{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
 button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow .2s}button{cursor:pointer}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 
-.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-.side{background:var(--sidebarBg);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh;transition:grid-template-columns .3s cubic-bezier(.4,0,.2,1)}
+.shell.collapsed{grid-template-columns:0px 1fr}
+.side{background:var(--sidebarBg);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;width:240px}
+.shell.collapsed .side{transform:translateX(-240px);opacity:0;pointer-events:none}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.sidebar-overlay.show{display:block}
+.hamburger-btn{background:var(--panel);border:1px solid var(--line);border-radius:9px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08);flex-shrink:0;transition:.15s}
+.hamburger-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sidebar-close-btn{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:.15s}
+.sidebar-close-btn:hover{color:var(--text);background:var(--panel2)}
 .side-top{display:flex;align-items:center;justify-content:space-between;padding:0 10px 20px}
 .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent)}.brand-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#0d47a1);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,191,165,.3)}.brand-logo svg{width:22px;height:22px}
 .theme-toggle{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:16px;line-height:1}
@@ -42,6 +52,7 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
 .nav button.active .count{background:rgba(255,255,255,.25);color:#fff}
 .count{font-size:10px;color:var(--accent);background:var(--accentGlow);border-radius:20px;padding:2px 7px;font-weight:700}
 .side-footer{margin-top:auto;padding:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+.version-footer{text-align:center;padding:16px 0 8px;font-size:11px;color:var(--muted)}.version-footer strong{color:var(--accent)}
 
 .main{padding:30px clamp(18px,4vw,50px);max-width:1500px;width:100%;margin:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
@@ -221,8 +232,11 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
 
 @media(max-width:760px){
   .shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  .side{display:none}
-  .mobile-header{display:flex!important;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sidebarBg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:200;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .shell.collapsed{grid-template-columns:unset}
+  .side{display:none;position:fixed;top:0;left:0;height:100vh;z-index:200;width:260px;transform:none;opacity:1;pointer-events:auto}
+  .side.mobile-open{display:flex}
+  .shell.collapsed .side{transform:none;opacity:1;pointer-events:auto}
+  .mobile-header{display:flex!important;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sidebarBg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .mobile-nav{display:flex!important;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--sidebarBg);border-top:1px solid var(--line);padding:4px 6px;padding-bottom:max(4px,env(safe-area-inset-bottom));gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .mobile-nav::-webkit-scrollbar{display:none}
   .mobile-nav button{flex:0 0 auto;padding:8px 6px;font-size:10px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;background:none;border:none;color:var(--muted);cursor:pointer}
@@ -252,18 +266,19 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
 }
 </style></head>
 <body>
-<div class="shell">
+<div class="shell" id="shell">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 <div class="mobile-header" style="display:none">
-  <div class="brand"><div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>MY LIFE <span>OS</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><button class="hamburger-btn" id="mobileHamburger" onclick="openMobileSidebar()">&#9776;</button><div class="brand"><div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>MY LIFE <span>OS</span></div></div>
   <div style="display:flex;gap:8px;align-items:center"><button class="theme-toggle" id="mobileThemeToggle" title="Theme">🌙</button><button class="primary" style="padding:6px 12px;font-size:12px" id="mobileNewBtn">+ Nouveau</button></div>
 </div>
-<aside class="side">
-  <div class="side-top"><div class="brand"><div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/><path d="M8 2l1 3M16 2l-1 3"/></svg></div>MY LIFE <span>OS</span></div><button class="theme-toggle" id="themeToggle" title="Mode clair / sombre">🌙</button></div>
+<aside class="side" id="sidebar">
+  <div class="side-top"><div class="brand"><div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>MY LIFE <span>OS</span></div><div style="display:flex;gap:6px"><button class="theme-toggle" id="themeToggle" title="Mode clair / sombre">🌙</button><button class="sidebar-close-btn" onclick="toggleSidebar()" title="Masquer le menu">&#10005;</button></div></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-footer" id="sideFooter"></div>
 </aside>
 <main class="main">
-<div class="top"><div><div class="eyebrow" id="eyebrow">Votre tableau de bord personnel</div><div class="h1" id="pageTitle">Accueil</div><div class="sub" id="pageSub">Centralisez vos taches, projets et informations du quotidien.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printBtn" title="Imprimer" style="display:none">Imprimer</button><button class="primary" id="newBtn">+ Nouvel element</button></div></div>
+<div class="top"><div style="display:flex;align-items:center;gap:12px"><button class="hamburger-btn" id="desktopHamburger" onclick="toggleSidebar()">&#9776;</button><div><div class="eyebrow" id="eyebrow">Votre tableau de bord personnel</div><div class="h1" id="pageTitle">Accueil</div><div class="sub" id="pageSub">Centralisez vos taches, projets et informations du quotidien.</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printBtn" title="Imprimer" style="display:none">Imprimer</button><button class="primary" id="newBtn">+ Nouvel element</button></div></div>
 <div class="alert-banner" id="alertBanner"><h4>&#9888; Echeances proches et en retard</h4><div id="alertList"></div></div>
 <div id="dashboard"></div>
 <div class="toolbar" id="toolbar"><div class="search"><input id="search" placeholder="Rechercher un titre, un contenu, un tag..."></div><select id="statusFilter" class="sort-select"><option value="">Tous les statuts</option><option>A faire</option><option>En cours</option><option>En attente</option><option>Termine</option></select><select id="sortSelect" class="sort-select"><option value="recent">Plus recents</option><option value="alpha">A-Z</option><option value="due">Echeance</option><option value="amount">Montant</option><option value="priority">Priorite</option></select><span class="demo-tag" id="total">0 element</span></div>
@@ -300,6 +315,7 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
   </div>
 </section>
 <div id="settingsView"></div>
+<div class="version-footer">My Life OS <strong>v3.3.0</strong> · Ocean · 2026</div>
 </main></div>
 
 <div class="overlay" id="overlay"><div class="modal">
@@ -314,9 +330,10 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.2.0";
+const APP_VERSION = "3.3.0";
 const APP_DATE = "2026-12-31";
 const CHANGELOG = [
+  {version:"3.3.0",date:"2026-12-31",notes:"Nouveau design : menu lateral retractable (hamburger), typographie Plus Jakarta Sans, overlay mobile, pied de page version, ameliorations visuelles"},
   {version:"3.2.0",date:"2026-12-31",notes:"Application mobile PWA : installez sur telephone/tablette, nouveau logo, design mobile ameliore, mode hors-ligne, acces de partout via GitHub Pages"},
   {version:"3.1.0",date:"2026-12-31",notes:"Depenses : 30 categories (Abonnement, Loisirs, Carburant, Restaurant...), graphique repartition, serveur avance avec sauvegarde fichier et mises a jour GitHub"},
   {version:"3.0.0",date:"2026-12-31",notes:"Sauvegarde automatique (5 versions), alertes echeances, calendrier visuel, recap mensuel, contacts, impression, recherche avancee"},
@@ -512,6 +529,25 @@ function installApp() {
   else { alert("Pour installer :\n\niPhone : Safari > Partager > Sur l'ecran d'accueil\n\nAndroid : Menu (3 points) > Installer l'application"); }
 }
 
+// === SIDEBAR TOGGLE ===
+let sidebarOpen = localStorage.getItem("myLifeOS_sidebar") !== "collapsed";
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById("shell").classList.toggle("collapsed", !sidebarOpen);
+  document.getElementById("sidebarOverlay").classList.remove("show");
+  localStorage.setItem("myLifeOS_sidebar", sidebarOpen ? "open" : "collapsed");
+  closeMobileSidebar();
+}
+function openMobileSidebar() {
+  document.getElementById("sidebar").classList.add("mobile-open");
+  document.getElementById("sidebarOverlay").classList.add("show");
+}
+function closeMobileSidebar() {
+  document.getElementById("sidebar").classList.remove("mobile-open");
+  document.getElementById("sidebarOverlay").classList.remove("show");
+}
+if (!sidebarOpen) document.getElementById("shell").classList.add("collapsed");
+
 // === THEME ===
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", theme);
@@ -600,6 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function go(c) {
   current = c;
+  closeMobileSidebar();
   document.getElementById("pageTitle").textContent = c;
   const def = definitions[c];
   document.getElementById("eyebrow").textContent =

@@ -1,7 +1,7 @@
 {
-  "version": "3.2.0",
+  "version": "3.3.0",
   "date": "2026-12-31",
-  "changelog": "App mobile PWA, nouveau logo, acces de partout, mode hors-ligne, 30 categories depenses",
+  "changelog": "Menu retractable hamburger, typographie Plus Jakarta Sans, overlay mobile, pied de page version",
   "download_url": "",
   "min_version": "2.0.0"
 }
