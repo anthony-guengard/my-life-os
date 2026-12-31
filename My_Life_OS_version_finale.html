@@ -84,6 +84,24 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
 
 /* Finance chart */
 .chart-container{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:24px}
+.kanban{display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.kanban-col{min-width:260px;max-width:320px;flex:1 0 260px;background:var(--sidebarBg);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;max-height:70vh}
+.kanban-header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--sidebarBg);border-radius:12px 12px 0 0}
+.kanban-header h4{margin:0;font-size:13px;font-weight:700;color:var(--fg)}
+.kanban-header .kanban-total{font-size:12px;font-weight:700;color:var(--accent)}
+.kanban-items{padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;flex:1}
+.kanban-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kanban-card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(0,191,165,.15)}
+.kanban-card .kc-title{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:4px}
+.kanban-card .kc-amount{font-size:14px;font-weight:700;color:var(--red,#ef5350)}
+.kanban-card .kc-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.kanban-card .kc-pills{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.kanban-card .kc-pill{font-size:9px;padding:2px 6px;border-radius:8px;background:rgba(0,191,165,.1);color:var(--accent)}
+.month-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.month-filter select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+.view-toggle{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.view-toggle button{background:var(--card);color:var(--muted);border:none;padding:6px 12px;font-size:12px;cursor:pointer;transition:.15s}
+.view-toggle button.active{background:var(--accent);color:#fff}
 .chart-title{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .chart-title span{font-size:11px;color:var(--muted);font-weight:400}
 .chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px}
@@ -249,7 +267,13 @@ button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow
 <div class="alert-banner" id="alertBanner"><h4>&#9888; Echeances proches et en retard</h4><div id="alertList"></div></div>
 <div id="dashboard"></div>
 <div class="toolbar" id="toolbar"><div class="search"><input id="search" placeholder="Rechercher un titre, un contenu, un tag..."></div><select id="statusFilter" class="sort-select"><option value="">Tous les statuts</option><option>A faire</option><option>En cours</option><option>En attente</option><option>Termine</option></select><select id="sortSelect" class="sort-select"><option value="recent">Plus recents</option><option value="alpha">A-Z</option><option value="due">Echeance</option><option value="amount">Montant</option><option value="priority">Priorite</option></select><span class="demo-tag" id="total">0 element</span></div>
+<div id="expenseControls" style="display:none;margin-bottom:12px" class="month-filter">
+  <select id="monthFilter" onchange="render()"><option value="">Tous les mois</option><option value="01">Janvier</option><option value="02">Fevrier</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Aout</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Decembre</option></select>
+  <select id="yearFilter" onchange="render()"></select>
+  <div class="view-toggle"><button id="viewList" class="active" onclick="setExpenseView('list')">Liste</button><button id="viewKanban" onclick="setExpenseView('kanban')">Kanban</button></div>
+</div>
 <div class="cards" id="cards"></div>
+<div id="kanbanView" class="kanban" style="display:none"></div>
 <section class="calendar" id="calendarView"></section>
 <section class="browser" id="browser">
   <div class="browserbar">
@@ -725,15 +749,80 @@ function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
 function calToday() { const d = new Date(); calMonth = d.getMonth(); calYear = d.getFullYear(); renderCalendar(); }
 
 // === RENDER ===
+let expenseView = "list";
+function setExpenseView(v) {
+  expenseView = v;
+  document.getElementById("viewList").classList.toggle("active", v === "list");
+  document.getElementById("viewKanban").classList.toggle("active", v === "kanban");
+  render();
+}
+
+function initYearFilter() {
+  const years = new Set();
+  items.filter(x => x.category === "Depenses" || x.category === "Revenus").forEach(x => {
+    if (x.date) years.add(x.date.substring(0, 4));
+  });
+  if (!years.size) years.add(new Date().getFullYear().toString());
+  const sel = document.getElementById("yearFilter");
+  const sorted = [...years].sort().reverse();
+  sel.innerHTML = '<option value="">Toutes les annees</option>' + sorted.map(y => `<option value="${y}">${y}</option>`).join("");
+}
+
+function filterByMonth(list) {
+  const m = document.getElementById("monthFilter").value;
+  const y = document.getElementById("yearFilter").value;
+  return list.filter(x => {
+    if (!x.date) return !m && !y;
+    if (m && x.date.substring(5, 7) !== m) return false;
+    if (y && x.date.substring(0, 4) !== y) return false;
+    return true;
+  });
+}
+
+function renderKanban(expenseItems) {
+  const groups = {};
+  expenseItems.forEach(x => {
+    const cat = x.expensetype || "Autre";
+    (groups[cat] ??= []).push(x);
+  });
+  const sortedCats = Object.keys(groups).sort();
+  let html = "";
+  for (const cat of sortedCats) {
+    const catItems = groups[cat];
+    const total = catItems.reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+    html += `<div class="kanban-col"><div class="kanban-header"><h4>${esc(cat)}</h4><span class="kanban-total">-${total.toFixed(2)} EUR</span></div><div class="kanban-items">`;
+    catItems.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    for (const x of catItems) {
+      const pills = [];
+      if (x.payment) pills.push(x.payment);
+      if (x.recurrence) pills.push(x.recurrence);
+      if (x.provider) pills.push(x.provider);
+      html += `<div class="kanban-card" onclick="editItem(${x.id})">`;
+      html += `<div class="kc-title">${esc(x.title)}</div>`;
+      html += `<div class="kc-amount">-${(parseFloat(x.amount) || 0).toFixed(2)} EUR</div>`;
+      if (x.date) html += `<div class="kc-meta">${x.date}</div>`;
+      if (pills.length) html += `<div class="kc-pills">${pills.map(p => `<span class="kc-pill">${esc(p)}</span>`).join("")}</div>`;
+      html += `</div>`;
+    }
+    html += `</div></div>`;
+  }
+  document.getElementById("kanbanView").innerHTML = html;
+}
+
 function render() {
   const isWeb = current === "Navigateur", isSettings = current === "Parametres", isCal = current === "Calendrier";
+  const isExpensePage = current === "Depenses" || current === "Revenus";
   document.getElementById("browser").style.display = isWeb ? "block" : "none";
   document.getElementById("calendarView").style.display = isCal ? "block" : "none";
-  document.getElementById("cards").style.display = (isWeb || isSettings || isCal) ? "none" : "grid";
+  const showKanban = isExpensePage && expenseView === "kanban";
+  document.getElementById("cards").style.display = (isWeb || isSettings || isCal || showKanban) ? "none" : "grid";
+  document.getElementById("kanbanView").style.display = showKanban ? "flex" : "none";
+  document.getElementById("expenseControls").style.display = isExpensePage ? "flex" : "none";
   document.getElementById("toolbar").style.display = (isWeb || isSettings || isCal) ? "none" : "flex";
   document.getElementById("newBtn").style.display = (isWeb || isSettings || isCal) ? "none" : "";
   document.getElementById("printBtn").style.display = (isWeb || isCal) ? "none" : "";
   document.getElementById("settingsView").innerHTML = isSettings ? renderSettings() : "";
+  if (isExpensePage) initYearFilter();
 
   renderAlerts();
   renderDashboard();
@@ -745,6 +834,8 @@ function render() {
   const sort = document.getElementById("sortSelect").value;
 
   let shown = items.filter(x => (current === "Accueil" || x.category === current) && (!s || x.status === s) && (!q || JSON.stringify(x).toLowerCase().includes(q)));
+  if (isExpensePage) shown = filterByMonth(shown);
+  if (showKanban && current === "Depenses") { renderKanban(shown); document.getElementById("total").textContent = shown.length + " depense" + (shown.length > 1 ? "s" : ""); return; }
 
   if (sort === "alpha") shown.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   else if (sort === "due") shown.sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
