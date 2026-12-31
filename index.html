@@ -322,32 +322,7 @@ let current = "Accueil", editing = null, calMonth = new Date().getMonth(), calYe
 let items = JSON.parse(localStorage.getItem("myLifeOS_v2_items") || "[]");
 let theme = localStorage.getItem("myLifeOS_theme") || "dark";
 
-if (!items.length) {
-  items = [
-    {id:1,category:"Taches",title:"Preparer la semaine",tasktype:"Administratif",status:"A faire",priority:"Haute",due:"2026-12-15",description:"Organiser les priorites et les rendez-vous.",tags:"organisation, semaine"},
-    {id:2,category:"Projets",title:"Ameliorer My Life OS",status:"En cours",progress:"65",due:"2027-01-15",goal:"Creer un espace personnel simple et complet.",tags:"application, UX",budget:"500"},
-    {id:3,category:"Equipements",title:"PC Desktop Gaming",brand:"Custom",model:"RTX 4070",purchase:"2025-03-10",warranty:"2027-03-10",price:"1499",status:"Termine",tags:"informatique",attachments:"facture-pc.pdf"},
-    {id:4,category:"Depenses",title:"Abonnement internet",amount:"29.99",date:"2026-12-10",expensetype:"Internet / Telephone",status:"En cours",tags:"mensuel",recurrence:"Mensuelle",payment:"Prelevement",provider:"Free"},
-    {id:5,category:"Depenses",title:"Courses alimentaires",amount:"87.50",date:"2026-12-28",expensetype:"Alimentation",tags:"hebdo",payment:"Carte bancaire",provider:"Carrefour"},
-    {id:16,category:"Depenses",title:"Netflix",amount:"13.49",date:"2026-12-05",expensetype:"Streaming / VOD",recurrence:"Mensuelle",payment:"Carte bancaire",tags:"streaming"},
-    {id:17,category:"Depenses",title:"Salle de sport",amount:"35",date:"2026-12-01",expensetype:"Sport / Fitness",recurrence:"Mensuelle",payment:"Prelevement",provider:"Basic Fit",tags:"sport"},
-    {id:18,category:"Depenses",title:"Plein essence",amount:"65.40",date:"2026-12-22",expensetype:"Carburant",payment:"Carte bancaire",tags:"voiture"},
-    {id:19,category:"Depenses",title:"Restaurant anniversaire",amount:"78",date:"2026-12-18",expensetype:"Restaurant",payment:"Carte bancaire",tags:"sortie"},
-    {id:20,category:"Depenses",title:"EDF electricite",amount:"95",date:"2026-12-15",expensetype:"Eau / Gaz / Electricite",recurrence:"Mensuelle",payment:"Prelevement",provider:"EDF",tags:"facture"},
-    {id:21,category:"Depenses",title:"Assurance habitation",amount:"42",date:"2026-12-10",expensetype:"Assurance",recurrence:"Mensuelle",payment:"Prelevement",provider:"MAIF",tags:"assurance"},
-    {id:6,category:"Revenus",title:"Salaire decembre",amount:"2150",date:"2026-12-25",kind:"Salaire",tags:"mensuel"},
-    {id:7,category:"Revenus",title:"Prime annuelle",amount:"800",date:"2026-12-20",kind:"Prime",tags:"annuel"},
-    {id:8,category:"Taches",title:"Rendez-vous medecin",tasktype:"Medecin",status:"En attente",priority:"Normale",due:"2027-01-05",location:"Cabinet Dr. Martin",contact:"01 23 45 67 89",cost:"25",tags:"sante"},
-    {id:9,category:"Documents",title:"Carte d'identite",kind:"Administratif",issuer:"Prefecture",expiry:"2028-06-15",attachments:"scan-cni.pdf, photo-id.jpg"},
-    {id:10,category:"Projets",title:"Renovation cuisine",status:"A faire",progress:"10",due:"2027-06-01",budget:"3000",goal:"Refaire les meubles et le plan de travail",tags:"maison"},
-    {id:11,category:"Transport",title:"Peugeot 208",transporttype:"Voiture",brand:"Peugeot",model:"208",ownership:"Proprietaire",price:"15000",mileage:"45200",registration:"AB-123-CD",insurance:"2027-03-15",insuranceCost:"520",inspection:"2027-06-01",consumption:"5.2L/100km",tags:"vehicule"},
-    {id:12,category:"Transport",title:"Abonnement Navigo",transporttype:"Metro",subscription:"Navigo",monthly:"86.40",subscriptionEnd:"2027-01-31",description:"Pass Navigo mensuel zone 1-5",tags:"transport en commun"},
-    {id:13,category:"Transport",title:"Velo Decathlon",transporttype:"Velo",brand:"B'Twin",model:"Riverside 500",ownership:"Proprietaire",price:"450",description:"Velo de ville pour trajets quotidiens",tags:"velo, mobilite douce"},
-    {id:14,category:"Contacts",title:"Dr. Martin",contacttype:"Medecin",phone:"01 23 45 67 89",email:"dr.martin@cabinet.fr",address:"12 rue de la Sante, 75013 Paris",company:"Cabinet Medical Republique",specialty:"Medecine generale",tags:"medecin, sante"},
-    {id:15,category:"Contacts",title:"Garage AutoPlus",contacttype:"Garagiste",phone:"01 98 76 54 32",address:"45 avenue de la Republique, 75011 Paris",specialty:"Toutes marques",tags:"garage, auto"}
-  ];
-  save();
-}
+// Pas de donnees d'exemple — l'utilisateur ajoute les siennes
 
 function save() {
   localStorage.setItem("myLifeOS_v2_items", JSON.stringify(items));
