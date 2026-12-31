@@ -34,9 +34,9 @@ DEFAULT_BACKUP_CANDIDATES = [
 FALLBACK_BACKUP_DIR = os.path.expanduser("~/.local/share/my-life-os/backups")
 
 # URL du depot GitHub pour les mises a jour
-GITHUB_REPO = ""  # Sera configure apres creation du repo
-GITHUB_VERSION_URL = ""
-GITHUB_APP_URL = ""
+GITHUB_REPO = "anthony-guengard/my-life-os"
+GITHUB_VERSION_URL = "https://raw.githubusercontent.com/anthony-guengard/my-life-os/main/version.json"
+GITHUB_APP_URL = "https://raw.githubusercontent.com/anthony-guengard/my-life-os/main/index.html"
 
 def load_config():
     """Charge la configuration depuis config.json"""
@@ -208,12 +208,12 @@ class MyLifeOSHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(400, {"success": False, "error": "Pas de depot configure"})
             return
         try:
-            app_url = f"https://raw.githubusercontent.com/{repo}/main/My_Life_OS_version_finale.html"
+            app_url = f"https://raw.githubusercontent.com/{repo}/main/index.html"
             req = urllib.request.Request(app_url, headers={"User-Agent": "MyLifeOS-Updater"})
             with urllib.request.urlopen(req, timeout=30) as resp:
                 new_html = resp.read()
 
-            app_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "My_Life_OS_version_finale.html")
+            app_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
 
             # Backup avant mise a jour
             backup = app_file + ".bak"
@@ -264,12 +264,12 @@ def main():
     os.chdir(app_dir)
 
     local_ip = get_local_ip()
-    url_local = f"http://127.0.0.1:{PORT}/My_Life_OS_version_finale.html"
-    url_network = f"http://{local_ip}:{PORT}/My_Life_OS_version_finale.html"
+    url_local = f"http://127.0.0.1:{PORT}/index.html"
+    url_network = f"http://{local_ip}:{PORT}/index.html"
 
     print(f"")
     print(f"  ╔══════════════════════════════════════════════╗")
-    print(f"  ║         My Life OS v3.2.0 — Serveur          ║")
+    print(f"  ║         My Life OS v3.4.0 — Serveur          ║")
     print(f"  ╠══════════════════════════════════════════════╣")
     print(f"  ║  PC      : {url_local}")
     print(f"  ║  Mobile  : {url_network}")
