@@ -1,7 +1,7 @@
 {
-  "version": "3.3.0",
+  "version": "3.4.0",
   "date": "2026-12-31",
-  "changelog": "Menu retractable hamburger, typographie Plus Jakarta Sans, overlay mobile, pied de page version",
+  "changelog": "Nouveau design complet: sidebar retractable avec sections, stat tiles dashboard, settings avec toggles, cards redesignees, theme Ocean moderne",
   "download_url": "",
   "min_version": "2.0.0"
 }

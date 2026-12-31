@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="My Life OS">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#0d1520">
 <title>My Life OS</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icone.png">
@@ -14,326 +14,427 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root,[data-theme="dark"]{
-  --bg:#091520;--panel:#0d1f30;--panel2:#112a3e;--card:#0f2538;--line:#1a3a55;
-  --text:#dceef5;--muted:#7a9bb5;--accent:#00bfa5;--accent2:#26c6da;--accentGlow:#00bfa522;
-  --green:#00e676;--amber:#ffab40;--red:#ff5252;--purple:#b388ff;--info:#40c4ff;
-  --cardHover:#133552;--sidebarBg:#071018;--inputBg:#081822;
-  --modalBg:#0c1e2e;--overlayBg:#040c14dd;--toastBg:#0a2e28;--toastBorder:#1a6b5a;
+  --bg:#0d1520;--card:#162032;--card-alt:#1a2740;--sidebar:#0a1018;
+  --fg:#e8edf2;--muted:#6b7a8d;--line:#243040;
+  --accent:#0ea5e9;--accent2:#06d6a0;--accent3:#8b5cf6;
+  --red:#ef4444;--orange:#f59e0b;--green:#06d6a0;--amber:#f59e0b;--purple:#8b5cf6;--info:#0ea5e9;
+  --shadow:0 1px 3px rgba(0,0,0,.2),0 4px 12px rgba(0,0,0,.15);
+  --shadow-lg:0 4px 24px rgba(0,0,0,.3);
+  --radius:16px;--radius-sm:10px;
+  --font-display:'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --sidebar-w:220px;
+  color-scheme:dark;
 }
 [data-theme="light"]{
-  --bg:#eef5f8;--panel:#ffffff;--panel2:#f5f9fb;--card:#ffffff;--line:#ccdbe5;
-  --text:#1a2e3a;--muted:#5a7a8a;--accent:#00897b;--accent2:#0097a7;--accentGlow:#00897b18;
-  --green:#2e7d32;--amber:#ef6c00;--red:#c62828;--purple:#6a1b9a;--info:#0277bd;
-  --cardHover:#e8f4f8;--sidebarBg:#e0ecf0;--inputBg:#f0f5f7;
-  --modalBg:#ffffff;--overlayBg:#1a2e3a99;--toastBg:#e0f2f1;--toastBorder:#80cbc4;
+  --bg:#f0f4f8;--card:#ffffff;--card-alt:#f7fafc;--sidebar:#e0ecf0;
+  --fg:#1a2332;--muted:#7b8794;--line:#e2e8f0;
+  --accent:#0284c7;--accent2:#059669;--accent3:#7c3aed;
+  --red:#dc2626;--orange:#d97706;--green:#059669;--amber:#d97706;--purple:#7c3aed;--info:#0284c7;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 24px rgba(0,0,0,.08);
+  color-scheme:light;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:14px/1.5 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;transition:background .3s,color .3s}
-.h1,.brand,.stat-value,.chart-title,.modalhead h2,.settings-section h3,.recap h4{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
-button,input,select,textarea{font:inherit;transition:border-color .2s,box-shadow .2s}button{cursor:pointer}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font-body);background:var(--bg);color:var(--fg);display:flex;min-height:100vh;transition:background .3s,color .3s}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 
-.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh;transition:grid-template-columns .3s cubic-bezier(.4,0,.2,1)}
-.shell.collapsed{grid-template-columns:0px 1fr}
-.side{background:var(--sidebarBg);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;width:240px}
-.shell.collapsed .side{transform:translateX(-240px);opacity:0;pointer-events:none}
-.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+/* Sidebar */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);display:flex;flex-direction:column;padding:16px 12px;position:fixed;top:0;left:0;height:100vh;z-index:300;transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;border-right:1px solid var(--line)}
+.sidebar.collapsed{transform:translateX(calc(-1 * var(--sidebar-w)))}
+[data-theme="light"] .sidebar{background:#e8f0f4}
+.sidebar-top{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:4px 2px}
+.brand-logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(14,165,233,.3);flex-shrink:0}
+.brand-logo svg{width:20px;height:20px}
+.sidebar-brand{font-family:var(--font-display);font-weight:800;font-size:15px;color:var(--fg)}
+[data-theme="dark"] .sidebar-brand{color:#fff}
+.sidebar-brand span{color:var(--accent2);font-weight:600}
+.sidebar-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;margin-left:auto;padding:4px;border-radius:6px;transition:.15s}
+.sidebar-close:hover{color:var(--fg);background:rgba(255,255,255,.08)}
+.nav-section{margin-bottom:14px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:0 10px;margin-bottom:5px;font-weight:600}
+.nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:500;border-radius:var(--radius-sm);cursor:pointer;transition:.15s;text-align:left;font-family:var(--font-body)}
+.nav-btn:hover{background:rgba(14,165,233,.06);color:var(--fg)}
+[data-theme="dark"] .nav-btn:hover{color:#cdd9e5}
+.nav-btn.active{background:rgba(14,165,233,.12);color:var(--accent);font-weight:600}
+.nav-btn .nav-icon{font-size:17px;width:24px;text-align:center;flex-shrink:0}
+.nav-btn .nav-count{margin-left:auto;font-size:11px;background:rgba(255,255,255,.08);padding:1px 7px;border-radius:8px;font-weight:600}
+[data-theme="light"] .nav-btn .nav-count{background:rgba(0,0,0,.06)}
+.sidebar-footer{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.sidebar-footer .version{font-size:10px;color:var(--muted)}
+.user-row{display:flex;align-items:center;gap:8px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;color:var(--muted);font-weight:500}
+
+/* Overlay */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:250;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .sidebar-overlay.show{display:block}
-.hamburger-btn{background:var(--panel);border:1px solid var(--line);border-radius:9px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08);flex-shrink:0;transition:.15s}
-.hamburger-btn:hover{border-color:var(--accent);color:var(--accent)}
-.sidebar-close-btn{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:.15s}
-.sidebar-close-btn:hover{color:var(--text);background:var(--panel2)}
-.side-top{display:flex;align-items:center;justify-content:space-between;padding:0 10px 20px}
-.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent)}.brand-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#0d47a1);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,191,165,.3)}.brand-logo svg{width:22px;height:22px}
-.theme-toggle{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:16px;line-height:1}
-.navlabel{color:var(--muted);text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:1.2px;padding:14px 12px 4px}
-.nav button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:transparent;color:var(--muted);border:0;border-radius:9px;padding:9px 12px;margin:1px 0;transition:.15s}
-.nav button:hover{background:var(--panel2);color:var(--text)}.nav button.active{background:var(--accent);color:#fff}
-.nav button.active .count{background:rgba(255,255,255,.25);color:#fff}
-.count{font-size:10px;color:var(--accent);background:var(--accentGlow);border-radius:20px;padding:2px 7px;font-weight:700}
-.side-footer{margin-top:auto;padding:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
-.version-footer{text-align:center;padding:16px 0 8px;font-size:11px;color:var(--muted)}.version-footer strong{color:var(--accent)}
 
-.main{padding:30px clamp(18px,4vw,50px);max-width:1500px;width:100%;margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
-.eyebrow{color:var(--accent);font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:1.3px}
-.h1{font-size:28px;font-weight:800;letter-spacing:-.8px;margin:4px 0}.sub{color:var(--muted);max-width:680px;font-size:13px}
-.primary{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:10px 18px;font-weight:700;transition:.15s}
-.primary:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
-.danger{background:rgba(255,82,82,.12);color:var(--red);border:1px solid rgba(255,82,82,.3);border-radius:9px;padding:9px 13px}
+/* Main area */
+.main-area{flex:1;padding:20px 24px 20px;overflow-y:auto;margin-left:var(--sidebar-w);transition:margin-left .3s cubic-bezier(.4,0,.2,1);min-height:100vh}
+.main-area.full{margin-left:0}
 
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;align-items:center}
-.search{flex:1;min-width:190px}
-.field input,.field select,.field textarea,.search input{width:100%;background:var(--inputBg);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;outline:none}
-.field input:focus,.field select:focus,.field textarea:focus,.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentGlow)}
-.field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:5px}
-.sort-select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px}
-.demo-tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+/* Hamburger */
+.hamburger{display:none;width:40px;height:40px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;align-items:center;justify-content:center;font-size:20px;box-shadow:var(--shadow);flex-shrink:0}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+.header-left{display:flex;align-items:center;gap:12px}
+.greeting h1{font-family:var(--font-display);font-size:22px;font-weight:800}
+.greeting p{font-size:12px;color:var(--muted);margin-top:2px}
+.header-right{display:flex;align-items:center;gap:8px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 12px;min-width:160px;box-shadow:var(--shadow)}
+.search-box input{border:none;background:none;outline:none;font-size:13px;color:var(--fg);width:100%;font-family:var(--font-body)}
+.search-box .icon{color:var(--muted);font-size:14px}
+.icon-btn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:var(--shadow);transition:.15s}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
 
 /* Alert banner */
-.alert-banner{background:linear-gradient(90deg,rgba(255,82,82,.12),rgba(255,171,64,.12));border:1px solid rgba(255,82,82,.3);border-radius:12px;padding:14px 18px;margin-bottom:16px;display:none}
+.alert-banner{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .alert-banner.show{display:block}
-.alert-banner h4{color:var(--red);font-size:13px;margin-bottom:6px}
-.alert-item{font-size:12px;color:var(--text);padding:3px 0;display:flex;gap:8px;align-items:center;cursor:pointer;border-radius:6px;padding:4px 8px;transition:.15s}
-.alert-item:hover{background:rgba(255,82,82,.08)}
-.alert-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
-.alert-dot.overdue{background:var(--red)}.alert-dot.soon{background:var(--amber)}
+.alert-title{font-family:var(--font-display);font-weight:700;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.alert-item{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:12px;transition:.1s}
+.alert-item:hover{color:var(--accent)}
+.alert-dot{width:6px;height:6px;border-radius:50%}
+.alert-dot.overdue{background:var(--red)}.alert-dot.soon{background:var(--orange)}
 
-/* Dashboard */
-.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px}
-.stat-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;position:relative;overflow:hidden}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.stat-card.turquoise::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.stat-card.green::before{background:var(--green)}.stat-card.amber::before{background:var(--amber)}
-.stat-card.red::before{background:var(--red)}.stat-card.purple::before{background:var(--purple)}
-.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.5px}
-.stat-value{font-size:26px;font-weight:800;margin:6px 0 2px;letter-spacing:-.5px}
-.stat-detail{font-size:12px;color:var(--muted)}
-.stat-value.accent{color:var(--accent)}.stat-value.green{color:var(--green)}
-.stat-value.amber{color:var(--amber)}.stat-value.red{color:var(--red)}
-
-/* Finance chart */
-.chart-container{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:24px}
-.kanban{display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.kanban-col{min-width:260px;max-width:320px;flex:1 0 260px;background:var(--sidebarBg);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;max-height:70vh}
-.kanban-header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--sidebarBg);border-radius:12px 12px 0 0}
-.kanban-header h4{margin:0;font-size:13px;font-weight:700;color:var(--fg)}
-.kanban-header .kanban-total{font-size:12px;font-weight:700;color:var(--accent)}
-.kanban-items{padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;flex:1}
-.kanban-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.kanban-card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(0,191,165,.15)}
-.kanban-card .kc-title{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:4px}
-.kanban-card .kc-amount{font-size:14px;font-weight:700;color:var(--red,#ef5350)}
-.kanban-card .kc-meta{font-size:11px;color:var(--muted);margin-top:3px}
-.kanban-card .kc-pills{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
-.kanban-card .kc-pill{font-size:9px;padding:2px 6px;border-radius:8px;background:rgba(0,191,165,.1);color:var(--accent)}
-.month-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.month-filter select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
-.view-toggle{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.view-toggle button{background:var(--card);color:var(--muted);border:none;padding:6px 12px;font-size:12px;cursor:pointer;transition:.15s}
-.view-toggle button.active{background:var(--accent);color:#fff}
-.chart-title{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-.chart-title span{font-size:11px;color:var(--muted);font-weight:400}
-.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px}
-.chart-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.chart-bar-inner{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height .4s}
-.chart-bar-label{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.chart-bar-value{font-size:9px;color:var(--text);font-weight:700}
-.chart-legend{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--muted)}
-.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
-
-/* Recap mensuel */
-.recap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:24px}
-.recap h4{font-size:14px;font-weight:700;margin-bottom:12px}
-.recap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.recap-item{font-size:12px;padding:10px;background:var(--panel2);border-radius:8px}
-.recap-item strong{display:block;font-size:13px;margin-bottom:2px}
-
-/* Calendar */
-.calendar{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.cal-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
-.cal-header h3{font-size:16px;font-weight:700}
-.cal-nav{display:flex;gap:6px}
-.cal-nav button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px}
-.cal-day-name{padding:10px 4px;text-align:center;color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--line)}
-.cal-cell{min-height:80px;border:1px solid var(--line);border-width:0 1px 1px 0;padding:4px 6px;position:relative;cursor:pointer;transition:.15s}
-.cal-cell:hover{background:var(--panel2)}
-.cal-cell.other{opacity:.35}.cal-cell.today{background:var(--accentGlow)}
-.cal-date{font-size:11px;font-weight:700;margin-bottom:3px}
-.cal-event{font-size:9px;padding:2px 4px;border-radius:4px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.cal-event.task{background:rgba(0,191,165,.15);color:var(--accent)}
-.cal-event.expense{background:rgba(255,82,82,.15);color:var(--red)}
-.cal-event.income{background:rgba(0,230,118,.15);color:var(--green)}
-.cal-event.doc{background:rgba(179,136,255,.15);color:var(--purple)}
-.cal-event.other{background:var(--panel2);color:var(--muted)}
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.stat-tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);cursor:pointer;transition:.2s}
+.stat-tile:hover{box-shadow:var(--shadow-lg);border-color:var(--accent)}
+.stat-tile .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:4px}
+.stat-tile .value{font-family:var(--font-display);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-tile .sub{font-size:10px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:4px}
+.up{color:var(--accent2)} .down{color:var(--red)}
 
 /* Cards */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer;transition:.2s;position:relative}
-.item:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.itemtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.cat{font-size:10px;color:var(--accent2);text-transform:uppercase;font-weight:800;letter-spacing:.8px}
-.item h3{margin:6px 0 4px;font-size:15px;font-weight:700}
-.desc{color:var(--muted);font-size:12px;min-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.item-amount{font-size:20px;font-weight:800;color:var(--accent);margin:8px 0 4px}
-.item-amount.expense{color:var(--red)}.item-amount.income{color:var(--green)}
-.progress-bar{width:100%;height:6px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}
-.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
-.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.pill{font-size:10px;border-radius:30px;padding:3px 8px;background:var(--panel2);color:var(--muted)}
-.pill.amount{background:rgba(0,191,165,.12);color:var(--accent);font-weight:700}
-.pill.pj{background:rgba(179,136,255,.12);color:var(--purple);font-weight:600}
-.status{font-size:10px;border-radius:30px;padding:3px 8px;font-weight:700}
-.status.done{background:rgba(0,230,118,.12);color:var(--green)}
-.status.todo{background:rgba(255,171,64,.12);color:var(--amber)}
-.status.progress{background:rgba(0,191,165,.12);color:var(--accent)}
-.status.wait{background:rgba(179,136,255,.12);color:var(--purple)}
-.priority-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.priority-dot.urgente{background:var(--red)}.priority-dot.haute{background:var(--amber)}
-.priority-dot.normale{background:var(--accent)}.priority-dot.basse{background:var(--muted)}
-.due-pill{font-size:10px;border-radius:30px;padding:3px 8px;font-weight:600}
-.due-pill.overdue{background:rgba(255,82,82,.15);color:var(--red)}
-.due-pill.soon{background:rgba(255,171,64,.15);color:var(--amber)}
-.due-pill.ok{background:var(--panel2);color:var(--muted)}
-.tags-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:9px;border-radius:4px;padding:2px 6px;background:var(--accentGlow);color:var(--accent);font-weight:600}
-.empty{padding:50px 20px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:.2s;margin-bottom:14px}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-header h3{font-family:var(--font-display);font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.more-btn{font-size:14px;color:var(--muted);cursor:pointer;background:none;border:none;padding:4px 8px;border-radius:6px;transition:.15s}
+.more-btn:hover{color:var(--accent);background:rgba(14,165,233,.08)}
 
-/* Modal */
-.overlay{position:fixed;inset:0;background:var(--overlayBg);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
-.overlay.open{display:flex}
-.modal{width:min(840px,100%);max-height:92vh;overflow:auto;background:var(--modalBg);border:1px solid var(--line);border-radius:16px;box-shadow:0 25px 90px rgba(0,0,0,.4)}
-.modalhead{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.modalhead h2{margin:3px 0;font-size:20px}
-.close{background:transparent;border:0;color:var(--muted);font-size:24px;padding:4px 8px;border-radius:6px;transition:.15s}
-.close:hover{background:var(--panel);color:var(--text)}
-.modalbody{padding:22px 24px}
-.formintro{display:flex;gap:10px;align-items:center;margin-bottom:18px}
-.step{font-size:10px;color:var(--accent);background:var(--accentGlow);border-radius:20px;padding:5px 10px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.field.full{grid-column:1/-1}.field textarea{min-height:78px;resize:vertical}
-.advanced{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:12px}
-.advanced summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:13px}
-.advanced .grid{margin-top:14px}
-.modalfoot{display:flex;justify-content:space-between;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
-.footright{display:flex;gap:8px}
-.hint{color:var(--muted);font-size:11px;margin-top:16px}
-.toast{position:fixed;bottom:22px;right:22px;background:var(--toastBg);border:1px solid var(--toastBorder);color:var(--accent);padding:12px 18px;border-radius:10px;display:none;z-index:10;font-weight:600}
+/* Chart */
+.chart-container{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.chart-title{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.chart-title span{color:var(--muted);font-size:11px;font-weight:500}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
+.chart-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.chart-bar-inner{width:100%;max-width:28px;border-radius:5px 5px 2px 2px}
+.chart-bar-label{font-size:9px;color:var(--muted);font-weight:500}
+.chart-bar-value{font-size:8px;font-weight:600;color:var(--fg)}
+.chart-legend{display:flex;gap:12px;margin-top:10px}
+.chart-legend span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.chart-legend i{display:inline-block;width:7px;height:7px;border-radius:50%}
+
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* Item cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
+.item:hover{border-color:var(--accent);box-shadow:var(--shadow-lg)}
+.itemtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cat{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;font-weight:600}
+.status{font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600}
+.status.done{background:rgba(6,214,160,.12);color:var(--accent2)}.status.progress{background:rgba(14,165,233,.12);color:var(--accent)}.status.wait{background:rgba(245,158,11,.12);color:var(--orange)}.status.todo{background:rgba(107,122,141,.12);color:var(--muted)}
+.item h3{font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:4px}
+.item-amount{font-family:var(--font-display);font-size:16px;font-weight:800;margin:4px 0}
+.item-amount.expense{color:var(--red)}.item-amount.income{color:var(--accent2)}
+.priority-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.priority-dot.urgente{background:var(--red)}.priority-dot.haute{background:var(--orange)}.priority-dot.normale{background:var(--accent)}.priority-dot.basse{background:var(--muted)}
+.desc{font-size:12px;color:var(--muted);margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pill{font-size:10px;padding:2px 7px;border-radius:5px;background:var(--card-alt);border:1px solid var(--line);font-weight:500}
+.pill.amount{color:var(--accent);font-weight:700}
+.pill.pj{color:var(--accent3);font-weight:600}
+.due-pill{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600}
+.due-pill.overdue{background:rgba(239,68,68,.12);color:var(--red)}
+.due-pill.soon{background:rgba(245,158,11,.12);color:var(--orange)}
+.due-pill.ok{background:rgba(6,214,160,.12);color:var(--accent2)}
+.tags-row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:10px;color:var(--accent);font-weight:500}
+.progress-bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar select,.toolbar input[type="text"]{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--fg);box-shadow:var(--shadow)}
+.toolbar .total{font-size:12px;color:var(--muted);margin-left:auto}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:.15s;box-shadow:0 2px 8px rgba(14,165,233,.2)}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{background:var(--card-alt);border:1px solid var(--line);color:var(--fg);border-radius:var(--radius-sm);padding:8px 16px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:.15s}
+.btn-secondary:hover{border-color:var(--accent)}
+.btn-danger{background:var(--red);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-body)}
+
+/* Expense controls */
+.expense-controls{display:none;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.view-toggle{display:flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--shadow)}
+.view-toggle button{background:var(--card);border:none;padding:7px 14px;font-size:12px;cursor:pointer;color:var(--muted);transition:.15s;font-family:var(--font-body)}
+.view-toggle button.active{background:var(--accent);color:#fff}
+
+/* Kanban */
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.kanban-col{min-width:260px;max-width:300px;flex-shrink:0}
+.kanban-header{margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.kanban-header h4{font-family:var(--font-display);font-size:13px;font-weight:700}
+.kanban-total{font-size:11px;color:var(--red);font-weight:700}
+.kanban-items{display:flex;flex-direction:column;gap:6px}
+.kanban-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.kanban-card:hover{border-color:var(--accent)}
+.kc-title{font-size:12px;font-weight:600;margin-bottom:3px}
+.kc-amount{font-size:14px;font-weight:800;color:var(--red);font-family:var(--font-display)}
+.kc-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.kc-pills{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.kc-pill{font-size:9px;padding:1px 6px;border-radius:4px;background:var(--card-alt);border:1px solid var(--line);font-weight:500}
+
+/* Calendar */
+.cal-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-header h3{font-family:var(--font-display);font-size:14px;font-weight:700}
+.cal-nav{display:flex;gap:4px}
+.cal-nav button{padding:6px 12px;background:var(--card-alt);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:11px;cursor:pointer;color:var(--fg);transition:.15s;font-family:var(--font-body)}
+.cal-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.cal-day-name{font-size:10px;color:var(--muted);font-weight:600;padding:4px 0}
+.cal-cell{padding:6px 2px;border-radius:8px;cursor:pointer;font-size:12px;min-height:60px;border:1px solid transparent;transition:.15s}
+.cal-cell:hover{border-color:var(--accent);background:rgba(14,165,233,.04)}
+.cal-cell.today{background:rgba(14,165,233,.08);border-color:var(--accent)}
+.cal-cell.other{opacity:.3}
+.cal-date{font-weight:600;font-size:11px;margin-bottom:2px}
+.cal-event{font-size:9px;padding:1px 4px;border-radius:4px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cal-event.task{background:rgba(14,165,233,.12);color:var(--accent)}
+.cal-event.expense{background:rgba(239,68,68,.12);color:var(--red)}
+.cal-event.income{background:rgba(6,214,160,.12);color:var(--accent2)}
+.cal-event.doc{background:rgba(139,92,246,.12);color:var(--accent3)}
+.cal-event.other{background:rgba(107,122,141,.12);color:var(--muted)}
 
 /* Browser */
-.browser{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.browserbar{padding:12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-.browserbar input{flex:1;min-width:180px;background:var(--inputBg);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px}
-.browserbar button,.quicklinks button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px;transition:.15s}
-.browserbar button:hover,.quicklinks button:hover{border-color:var(--accent);color:var(--accent)}
-.browsercontent{padding:14px}.quicklinks{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
-.browserframe{width:100%;height:min(68vh,720px);border:1px solid var(--line);border-radius:9px;background:#fff}
-.browsernote{color:var(--muted);font-size:12px;margin:10px 2px}
+.browser-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.browser-toolbar{display:flex;align-items:center;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.browser-toolbar button{background:var(--card-alt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;cursor:pointer;color:var(--fg)}
+.browser-toolbar input{flex:1;min-width:200px;background:var(--card-alt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--fg)}
+.browser-toolbar .quicklinks{display:flex;gap:4px;flex-wrap:wrap}
+.browser-toolbar .quicklinks button{font-size:11px;padding:4px 8px}
+#browserFrame{width:100%;height:70vh;border:none}
+
+/* Recap */
+.recap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.recap h4{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.recap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.recap-item{background:var(--card-alt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px;font-size:12px}
+.recap-item strong{display:block;font-weight:700;margin-bottom:2px}
 
 /* Settings */
-.settings{max-width:700px}.settings-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:14px}
-.settings-section h3{font-size:15px;margin-bottom:10px}.settings-section p{font-size:13px;color:var(--muted);margin-bottom:10px}
-.backup-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--panel2);border-radius:8px;margin:4px 0;font-size:12px}
-.backup-item button{font-size:11px;padding:4px 10px}
+.settings-section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.settings-section h3{font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:12px}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:13px;font-weight:500}
+.setting-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.toggle{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:.2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--accent2)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{left:21px}
+.backup-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--card-alt);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:4px;font-size:12px}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;justify-content:center;align-items:flex-start;padding:30px 10px;overflow-y:auto;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0;width:100%;max-width:560px;box-shadow:var(--shadow-lg);animation:.2s slideUp}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modalhead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modalhead h2{font-family:var(--font-display);font-size:16px;font-weight:700}
+.modalhead span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.modal-body{padding:16px 20px;max-height:60vh;overflow-y:auto}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:var(--card-alt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;color:var(--fg);transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(14,165,233,.15)}
+.field textarea{resize:vertical;min-height:60px}
+details{margin-top:8px}
+details summary{font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;margin-bottom:8px}
+.modal-actions{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line)}
+
+/* Mobile nav */
+.mobile-header{display:none;position:fixed;top:0;left:0;right:0;z-index:200;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:var(--shadow)}
+.mobile-header-inner{display:flex;align-items:center;justify-content:space-between}
+.mobile-brand{font-family:var(--font-display);font-weight:800;font-size:14px}
+.mobile-brand span{color:var(--accent2)}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--card);border-top:1px solid var(--line);padding:4px 6px;padding-bottom:max(4px,env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.1)}
+.mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border:none;background:none;color:var(--muted);font-size:9px;font-family:var(--font-body);cursor:pointer;transition:.15s;border-radius:8px}
+.mobile-nav button.active{color:var(--accent)}
+.mobile-nav .nav-icon{font-size:18px;line-height:1}
+
+/* Toast */
+.toast{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--accent2);color:var(--accent2);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;z-index:999;box-shadow:var(--shadow-lg);white-space:nowrap}
+
+/* Version footer */
+.version-footer{text-align:center;padding:20px 0 10px;font-size:11px;color:var(--muted)}
+.version-footer strong{color:var(--accent)}
 
 /* Print */
-@media print{
-  .side,.toolbar,.top button,.browser,.toast,.overlay,.alert-banner{display:none!important}
-  .shell{grid-template-columns:1fr}
-  .main{padding:10px}
-  body{background:#fff;color:#000;font-size:12px}
-  .item{break-inside:avoid;border:1px solid #ccc;box-shadow:none!important;transform:none!important}
-  .stat-card{break-inside:avoid;border:1px solid #ccc}
-  .h1::after{content:' - My Life OS v3.0.0';font-size:12px;font-weight:400;color:#999}
-  .cards{gap:8px}.dashboard{gap:8px}
-}
+@media print{.sidebar,.sidebar-overlay,.mobile-header,.mobile-nav,.toolbar,.toast,.hamburger,.header-right{display:none!important}.main-area{margin-left:0!important;padding:0!important}.item{break-inside:avoid}}
 
+/* Responsive */
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
-  .shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  .shell.collapsed{grid-template-columns:unset}
-  .side{display:none;position:fixed;top:0;left:0;height:100vh;z-index:200;width:260px;transform:none;opacity:1;pointer-events:auto}
-  .side.mobile-open{display:flex}
-  .shell.collapsed .side{transform:none;opacity:1;pointer-events:auto}
-  .mobile-header{display:flex!important;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sidebarBg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  .mobile-nav{display:flex!important;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--sidebarBg);border-top:1px solid var(--line);padding:4px 6px;padding-bottom:max(4px,env(safe-area-inset-bottom));gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  .mobile-nav::-webkit-scrollbar{display:none}
-  .mobile-nav button{flex:0 0 auto;padding:8px 6px;font-size:10px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;background:none;border:none;color:var(--muted);cursor:pointer}
-  .mobile-nav button.active{color:var(--accent);background:rgba(0,191,165,.1)}
-  .mobile-nav button .nav-icon{font-size:18px;line-height:1}
-  .main{padding:14px 12px;padding-bottom:80px;flex:1}
-  .top{flex-direction:column;gap:8px;padding-bottom:10px}.h1{font-size:22px}.sub{font-size:12px}
-  .eyebrow{font-size:10px}
-  #printBtn{display:none!important}
-  .dashboard{grid-template-columns:1fr 1fr;gap:8px}.stat-card{padding:10px}.stat-value{font-size:20px}.stat-label{font-size:9px}
-  .cards{grid-template-columns:1fr;gap:8px}.item{padding:12px}
-  .grid{grid-template-columns:1fr}.field.full{grid-column:auto}
-  .modal{padding:0}.modalbody{padding:14px;max-height:60vh}.modalhead,.modalfoot{padding:12px 14px}
-  .chart-container{padding:12px;margin:8px 0}.chart-bars{height:60px}
-  .cal-cell{min-height:40px;padding:2px}.cal-event{font-size:7px}
-  .primary,.secondary{padding:8px 14px;font-size:13px}
-  .toolbar{flex-direction:column;gap:6px}
-  .alert-banner{margin:0 0 10px;padding:10px 12px}
-  .alert-banner h4{font-size:13px}
+  .sidebar{display:none;--sidebar-w:260px;width:260px;transform:none}
+  .sidebar.mobile-open{display:flex}
+  .sidebar.collapsed{display:none}
+  .main-area{margin-left:0!important;padding:16px 12px 100px;padding-top:max(70px,calc(env(safe-area-inset-top) + 60px))}
+  .hamburger{display:flex}
+  .mobile-header,.mobile-nav{display:flex}
+  .header{display:none}
+  .cards{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .search-box{min-width:0;flex:1}
 }
-@media(max-width:400px){
-  .dashboard{grid-template-columns:1fr}
-  .h1{font-size:18px}.sub{font-size:11px}
-  .stat-value{font-size:18px}
-  .mobile-nav button{min-width:44px;font-size:9px;padding:6px 4px}
-  .mobile-nav button .nav-icon{font-size:16px}
-}
-</style></head>
+</style>
+</head>
 <body>
-<div class="shell" id="shell">
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-<div class="mobile-header" style="display:none">
-  <div style="display:flex;align-items:center;gap:8px"><button class="hamburger-btn" id="mobileHamburger" onclick="openMobileSidebar()">&#9776;</button><div class="brand"><div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>MY LIFE <span>OS</span></div></div>
-  <div style="display:flex;gap:8px;align-items:center"><button class="theme-toggle" id="mobileThemeToggle" title="Theme">🌙</button><button class="primary" style="padding:6px 12px;font-size:12px" id="mobileNewBtn">+ Nouveau</button></div>
-</div>
-<aside class="side" id="sidebar">
-  <div class="side-top"><div class="brand"><div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>MY LIFE <span>OS</span></div><div style="display:flex;gap:6px"><button class="theme-toggle" id="themeToggle" title="Mode clair / sombre">🌙</button><button class="sidebar-close-btn" onclick="toggleSidebar()" title="Masquer le menu">&#10005;</button></div></div>
-  <nav class="nav" id="nav"></nav>
-  <div class="side-footer" id="sideFooter"></div>
-</aside>
-<main class="main">
-<div class="top"><div style="display:flex;align-items:center;gap:12px"><button class="hamburger-btn" id="desktopHamburger" onclick="toggleSidebar()">&#9776;</button><div><div class="eyebrow" id="eyebrow">Votre tableau de bord personnel</div><div class="h1" id="pageTitle">Accueil</div><div class="sub" id="pageSub">Centralisez vos taches, projets et informations du quotidien.</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printBtn" title="Imprimer" style="display:none">Imprimer</button><button class="primary" id="newBtn">+ Nouvel element</button></div></div>
-<div class="alert-banner" id="alertBanner"><h4>&#9888; Echeances proches et en retard</h4><div id="alertList"></div></div>
-<div id="dashboard"></div>
-<div class="toolbar" id="toolbar"><div class="search"><input id="search" placeholder="Rechercher un titre, un contenu, un tag..."></div><select id="statusFilter" class="sort-select"><option value="">Tous les statuts</option><option>A faire</option><option>En cours</option><option>En attente</option><option>Termine</option></select><select id="sortSelect" class="sort-select"><option value="recent">Plus recents</option><option value="alpha">A-Z</option><option value="due">Echeance</option><option value="amount">Montant</option><option value="priority">Priorite</option></select><span class="demo-tag" id="total">0 element</span></div>
-<div id="expenseControls" style="display:none;margin-bottom:12px" class="month-filter">
-  <select id="monthFilter" onchange="render()"><option value="">Tous les mois</option><option value="01">Janvier</option><option value="02">Fevrier</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Aout</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Decembre</option></select>
-  <select id="yearFilter" onchange="render()"></select>
-  <div class="view-toggle"><button id="viewList" class="active" onclick="setExpenseView('list')">Liste</button><button id="viewKanban" onclick="setExpenseView('kanban')">Kanban</button></div>
-</div>
-<div class="cards" id="cards"></div>
-<div id="kanbanView" class="kanban" style="display:none"></div>
-<section class="calendar" id="calendarView"></section>
-<section class="browser" id="browser">
-  <div class="browserbar">
-    <button id="browserBack" type="button" title="Retour">&larr;</button>
-    <button id="browserForward" type="button" title="Avancer">&rarr;</button>
-    <button id="browserReload" type="button" title="Actualiser">&#8635;</button>
-    <form id="browserForm" style="display:flex;gap:8px;flex:1;min-width:240px">
-      <input id="browserAddress" aria-label="Adresse ou recherche" placeholder="Saisir une adresse ou rechercher...">
-      <button class="primary" type="submit">Aller</button>
-    </form>
-    <button id="browserExternal" type="button">Nouvel onglet &#8599;</button>
-  </div>
-  <div class="browsercontent">
-    <div class="eyebrow">ACCES RAPIDE</div>
-    <div class="quicklinks" id="quicklinks">
-      <button type="button" data-url="https://www.google.com">Google</button>
-      <button type="button" data-url="https://www.wikipedia.org">Wikipedia</button>
-      <button type="button" data-url="https://www.youtube.com">YouTube</button>
-      <button type="button" data-url="https://www.openstreetmap.org">OpenStreetMap</button>
-      <button type="button" data-url="https://www.github.com">GitHub</button>
-    </div>
-    <iframe class="browserframe" id="browserFrame" title="Navigateur Internet" referrerpolicy="no-referrer"></iframe>
-    <div class="browsernote">Certains sites interdisent l'affichage dans une fenetre integree. Utilisez le bouton "Nouvel onglet" pour les consulter.</div>
-  </div>
-</section>
-<div id="settingsView"></div>
-<div class="version-footer">My Life OS <strong>v3.3.0</strong> · Ocean · 2026</div>
-</main></div>
 
-<div class="overlay" id="overlay"><div class="modal">
-<div class="modalhead"><div><div class="eyebrow" id="modalEyebrow">NOUVEL ELEMENT</div><h2 id="modalTitle">Creer un element</h2></div><button class="close" id="closeBtn">&times;</button></div>
-<form id="itemForm"><div class="modalbody">
-<div class="formintro"><span class="step" id="formCategory">TACHES</span><span class="hint" style="margin:0">Les champs essentiels sont affiches en premier.</span></div>
-<div class="grid" id="essentialFields"></div>
-<details class="advanced" open><summary>Informations complementaires</summary><div class="grid" id="advancedFields"></div></details>
-</div><div class="modalfoot"><button type="button" class="danger" id="deleteBtn" style="visibility:hidden">Supprimer</button><div class="footright"><button type="button" class="secondary" id="cancelBtn">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></div></form>
-</div></div>
-<nav class="mobile-nav" id="mobileNav" style="display:none"></nav>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+    <div class="sidebar-brand">MY LIFE <span>OS</span></div>
+    <button class="sidebar-close" onclick="toggleSidebar()">&#10005;</button>
+  </div>
+  <div id="nav"></div>
+  <div class="sidebar-footer" id="sideFooter"></div>
+</nav>
+
+<div class="main-area" id="mainArea">
+  <div class="header">
+    <div class="header-left">
+      <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+      <div class="greeting">
+        <h1 id="pageTitle">Accueil</h1>
+        <p id="pageSub">Votre tableau de bord personnel</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="search-box"><span class="icon">&#128269;</span><input id="search" placeholder="Rechercher..." oninput="render()"></div>
+      <button class="icon-btn" id="themeToggle" title="Theme">&#127769;</button>
+      <button class="icon-btn" onclick="go('Parametres')" title="Parametres">&#9881;</button>
+      <button class="icon-btn" id="newBtn" title="Nouveau" onclick="openForm()">+</button>
+      <button class="icon-btn" id="printBtn" onclick="window.print()" title="Imprimer">&#128424;</button>
+    </div>
+  </div>
+
+  <div class="mobile-header">
+    <div class="mobile-header-inner">
+      <button class="hamburger" onclick="openMobileSidebar()" style="display:flex">&#9776;</button>
+      <div class="mobile-brand">MY LIFE <span>OS</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" id="mobileThemeToggle" style="width:32px;height:32px;font-size:14px">&#127769;</button>
+        <button class="icon-btn" id="mobileNewBtn" style="width:32px;height:32px;font-size:14px">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertBanner" class="alert-banner">
+    <div class="alert-title">&#9888;&#65039; Echeances proches</div>
+    <div id="alertList"></div>
+  </div>
+
+  <div id="dashboard"></div>
+
+  <div id="expenseControls" class="expense-controls">
+    <select id="monthFilter" onchange="render()" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--fg)">
+      <option value="">Tous les mois</option>
+      <option value="01">Janvier</option><option value="02">Fevrier</option><option value="03">Mars</option>
+      <option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option>
+      <option value="07">Juillet</option><option value="08">Aout</option><option value="09">Septembre</option>
+      <option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Decembre</option>
+    </select>
+    <select id="yearFilter" onchange="render()" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--fg)"></select>
+    <div class="view-toggle">
+      <button id="viewList" class="active" onclick="setExpenseView('list')">&#9776; Liste</button>
+      <button id="viewKanban" onclick="setExpenseView('kanban')">&#9638; Kanban</button>
+    </div>
+  </div>
+
+  <div id="toolbar" class="toolbar">
+    <select id="statusFilter" onchange="render()" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--fg)">
+      <option value="">Tous les statuts</option>
+      <option>A faire</option><option>En cours</option><option>En attente</option><option>Termine</option>
+    </select>
+    <select id="sortSelect" onchange="render()" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--fg)">
+      <option value="recent">Plus recents</option><option value="alpha">A-Z</option><option value="due">Echeance</option>
+      <option value="amount">Montant</option><option value="priority">Priorite</option>
+    </select>
+    <span class="total" id="total"></span>
+  </div>
+
+  <div id="cards" class="cards"></div>
+  <div id="kanbanView" class="kanban" style="display:none"></div>
+  <div id="calendarView" style="display:none"></div>
+  <div id="settingsView"></div>
+
+  <div id="browser" style="display:none" class="browser-wrap">
+    <form id="browserForm" class="browser-toolbar">
+      <button type="button" id="browserBack">&#9664;</button>
+      <button type="button" id="browserForward">&#9654;</button>
+      <button type="button" id="browserReload">&#8635;</button>
+      <input id="browserAddress" value="https://www.google.com" placeholder="URL ou recherche...">
+      <button type="submit" class="btn-primary">Aller</button>
+      <button type="button" id="browserExternal" class="btn-secondary">&#8599; Ouvrir</button>
+    </form>
+    <div id="quicklinks" style="padding:6px 10px;display:flex;gap:4px;flex-wrap:wrap">
+      <button data-url="https://www.google.com" style="background:var(--card-alt);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:var(--fg)">Google</button>
+      <button data-url="https://www.youtube.com" style="background:var(--card-alt);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:var(--fg)">YouTube</button>
+      <button data-url="https://www.wikipedia.org" style="background:var(--card-alt);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:var(--fg)">Wikipedia</button>
+    </div>
+    <iframe id="browserFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  </div>
+
+  <div class="version-footer">My Life OS <strong id="versionFooter">v3.4.0</strong> · Ocean · 2026</div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modalhead">
+      <div><span id="modalEyebrow">NOUVEL ELEMENT</span><h2 id="modalTitle">Creer un element</h2></div>
+      <button id="closeBtn" class="icon-btn" style="border:none;box-shadow:none;font-size:20px">&#10005;</button>
+    </div>
+    <form id="itemForm" class="modal-body">
+      <div id="formCategory" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700;margin-bottom:10px"></div>
+      <div id="essentialFields"></div>
+      <details><summary>Champs avances</summary><div id="advancedFields"></div></details>
+    </form>
+    <div class="modal-actions">
+      <button type="button" id="deleteBtn" class="btn-danger" style="visibility:hidden">Supprimer</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="cancelBtn" class="btn-secondary">Annuler</button>
+        <button type="submit" form="itemForm" class="btn-primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<input type="file" id="importFile" accept=".json" style="display:none">
+
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.3.0";
+const APP_VERSION = "3.4.0";
 const APP_DATE = "2026-12-31";
 const CHANGELOG = [
-  {version:"3.3.0",date:"2026-12-31",notes:"Nouveau design : menu lateral retractable (hamburger), typographie Plus Jakarta Sans, overlay mobile, pied de page version, ameliorations visuelles"},
+  {version:"3.4.0",date:"2026-12-31",notes:"Nouveau design complet : interface moderne inspiree du prototype, sidebar retractable, cartes arrondies, typographie Plus Jakarta Sans, stats tiles, ameliorations visuelles majeures"},
+  {version:"3.3.0",date:"2026-12-31",notes:"Menu lateral retractable (hamburger), typographie Plus Jakarta Sans, overlay mobile, pied de page version"},
   {version:"3.2.0",date:"2026-12-31",notes:"Application mobile PWA : installez sur telephone/tablette, nouveau logo, design mobile ameliore, mode hors-ligne, acces de partout via GitHub Pages"},
   {version:"3.1.0",date:"2026-12-31",notes:"Depenses : 30 categories (Abonnement, Loisirs, Carburant, Restaurant...), graphique repartition, serveur avance avec sauvegarde fichier et mises a jour GitHub"},
   {version:"3.0.0",date:"2026-12-31",notes:"Sauvegarde automatique (5 versions), alertes echeances, calendrier visuel, recap mensuel, contacts, impression, recherche avancee"},
@@ -344,16 +445,16 @@ const CHANGELOG = [
 ];
 
 const definitions = {
-"Taches":{group:"ORGANISATION",icon:"&#9745;",version:"3.0.0",desc:"A faire, priorites et echeances",essential:[["title","Titre de la tache","text",1],["tasktype","Type de tache","select",0,["Medecin","Osteopathe","Dentiste","Opticien","Garage","Controle technique","Administratif","Banque","Assurance","Demenagement","Travaux","Courses","Menage","Informatique","Autre"]],["status","Statut","select",0,["A faire","En cours","En attente","Termine"]],["priority","Priorite","select",0,["Basse","Normale","Haute","Urgente"]],["due","Date d'echeance","date"]],advanced:[["project","Projet associe","text"],["location","Lieu / adresse","text"],["contact","Contact / telephone","text"],["cost","Cout estime (EUR)","number"],["start","Date de debut","date"],["reminder","Rappel","date"],["checklist","Sous-taches / checklist","textarea"],["description","Description","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
-"Projets":{group:"ORGANISATION",icon:"&#9881;",version:"3.0.0",desc:"Objectifs, etapes et avancement",essential:[["title","Nom du projet","text",1],["status","Statut","select",0,["A faire","En cours","En attente","Termine"]],["progress","Progression (%)","number"],["due","Date de fin prevue","date"]],advanced:[["goal","Objectif","textarea"],["domain","Domaine","text"],["start","Date de debut","date"],["budget","Budget previsionnel (EUR)","number"],["milestones","Etapes importantes","textarea"],["description","Notes","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
-"Contacts":{group:"ORGANISATION",icon:"&#128100;",version:"3.0.0",desc:"Carnet d'adresses et contacts utiles",essential:[["title","Nom du contact","text",1],["contacttype","Type de contact","select",0,["Medecin","Dentiste","Osteopathe","Opticien","Garagiste","Plombier","Electricien","Banquier","Assureur","Comptable","Avocat","Proprietaire","Famille","Ami","Collegue","Autre"]],["phone","Telephone","text"],["email","Email","text"]],advanced:[["address","Adresse","textarea"],["company","Societe / cabinet","text"],["specialty","Specialite","text"],["website","Site web","text"],["notes","Notes","textarea"],["tags","Tags","text"]]},
-"Depenses":{group:"FINANCES",icon:"&#8595;",version:"3.1.0",desc:"Suivi des sorties d'argent par categorie",essential:[["title","Libelle","text",1],["amount","Montant (EUR)","number",1],["date","Date de depense","date"],["expensetype","Categorie","select",0,["Abonnement","Alimentation","Assurance","Banque / Frais bancaires","Carburant","Cadeaux","Coiffeur / Soins","Courses","Eau / Gaz / Electricite","Education / Formation","Electromenager","Enfants","Entretien maison","Habillement","Impots / Taxes","Internet / Telephone","Jardinage","Loisirs / Sorties","Loyer","Materiel informatique","Meuble / Decoration","Parking / Peage","Pret / Credit","Restaurant","Sante / Pharmacie","Sport / Fitness","Streaming / VOD","Transport","Vacances / Voyage","Veterinaire","Autre"]]],advanced:[["payment","Moyen de paiement","select",0,["Carte bancaire","Virement","Especes","Prelevement","Cheque","PayPal","Autre"]],["recurrence","Recurrence","select",0,["Ponctuelle","Hebdomadaire","Mensuelle","Trimestrielle","Annuelle"]],["provider","Fournisseur / enseigne","text"],["description","Commentaire","textarea"],["receipt","Reference du justificatif","text"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
+"Taches":{group:"PRINCIPAL",icon:"&#9745;",version:"3.0.0",desc:"A faire, priorites et echeances",essential:[["title","Titre de la tache","text",1],["tasktype","Type de tache","select",0,["Medecin","Osteopathe","Dentiste","Opticien","Garage","Controle technique","Administratif","Banque","Assurance","Demenagement","Travaux","Courses","Menage","Informatique","Autre"]],["status","Statut","select",0,["A faire","En cours","En attente","Termine"]],["priority","Priorite","select",0,["Basse","Normale","Haute","Urgente"]],["due","Date d'echeance","date"]],advanced:[["project","Projet associe","text"],["location","Lieu / adresse","text"],["contact","Contact / telephone","text"],["cost","Cout estime (EUR)","number"],["start","Date de debut","date"],["reminder","Rappel","date"],["checklist","Sous-taches / checklist","textarea"],["description","Description","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
+"Projets":{group:"PRINCIPAL",icon:"&#128204;",version:"3.0.0",desc:"Objectifs, etapes et avancement",essential:[["title","Nom du projet","text",1],["status","Statut","select",0,["A faire","En cours","En attente","Termine"]],["progress","Progression (%)","number"],["due","Date de fin prevue","date"]],advanced:[["goal","Objectif","textarea"],["domain","Domaine","text"],["start","Date de debut","date"],["budget","Budget previsionnel (EUR)","number"],["milestones","Etapes importantes","textarea"],["description","Notes","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
+"Contacts":{group:"PRINCIPAL",icon:"&#128100;",version:"3.0.0",desc:"Carnet d'adresses et contacts utiles",essential:[["title","Nom du contact","text",1],["contacttype","Type de contact","select",0,["Medecin","Dentiste","Osteopathe","Opticien","Garagiste","Plombier","Electricien","Banquier","Assureur","Comptable","Avocat","Proprietaire","Famille","Ami","Collegue","Autre"]],["phone","Telephone","text"],["email","Email","text"]],advanced:[["address","Adresse","textarea"],["company","Societe / cabinet","text"],["specialty","Specialite","text"],["website","Site web","text"],["notes","Notes","textarea"],["tags","Tags","text"]]},
+"Depenses":{group:"FINANCES",icon:"&#128176;",version:"3.1.0",desc:"Suivi des sorties d'argent par categorie",essential:[["title","Libelle","text",1],["amount","Montant (EUR)","number",1],["date","Date de depense","date"],["expensetype","Categorie","select",0,["Abonnement","Alimentation","Assurance","Banque / Frais bancaires","Carburant","Cadeaux","Coiffeur / Soins","Courses","Eau / Gaz / Electricite","Education / Formation","Electromenager","Enfants","Entretien maison","Habillement","Impots / Taxes","Internet / Telephone","Jardinage","Loisirs / Sorties","Loyer","Materiel informatique","Meuble / Decoration","Parking / Peage","Pret / Credit","Restaurant","Sante / Pharmacie","Sport / Fitness","Streaming / VOD","Transport","Vacances / Voyage","Veterinaire","Autre"]]],advanced:[["payment","Moyen de paiement","select",0,["Carte bancaire","Virement","Especes","Prelevement","Cheque","PayPal","Autre"]],["recurrence","Recurrence","select",0,["Ponctuelle","Hebdomadaire","Mensuelle","Trimestrielle","Annuelle"]],["provider","Fournisseur / enseigne","text"],["description","Commentaire","textarea"],["receipt","Reference du justificatif","text"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
 "Revenus":{group:"FINANCES",icon:"&#8593;",version:"3.0.0",desc:"Salaires et autres entrees d'argent",essential:[["title","Libelle du revenu","text",1],["amount","Montant (EUR)","number",1],["date","Date de reception","date"],["kind","Type de revenu","select",0,["Salaire","Prime","Aide","Remboursement","Autre"]]],advanced:[["basis","Montant","select",0,["Net","Brut"]],["frequency","Frequence","select",0,["Unique","Mensuelle","Annuelle"]],["source","Source / organisme","text"],["description","Notes","textarea"],["attachments","Pieces jointes (noms)","text"]]},
 "Equipements":{group:"MAISON",icon:"&#9881;",version:"3.0.0",desc:"Inventaire du materiel et garanties",essential:[["title","Nom de l'equipement","text",1],["brand","Marque","text"],["model","Modele","text"],["purchase","Date d'achat","date"]],advanced:[["serial","Numero de serie","text"],["price","Prix d'achat (EUR)","number"],["warranty","Fin de garantie","date"],["supplier","Fournisseur","text"],["maintenance","Prochain entretien","date"],["description","Notes","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
 "Entretien":{group:"MAISON",icon:"&#128295;",version:"3.0.0",desc:"Maintenance et historique des interventions",essential:[["title","Equipement concerne","text",1],["kind","Type d'intervention","select",0,["Revision","Nettoyage","Reparation","Controle","Autre"]],["last","Derniere intervention","date"],["next","Prochaine echeance","date"]],advanced:[["frequency","Frequence","text"],["provider","Prestataire","text"],["cost","Cout (EUR)","number"],["history","Historique / details","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
-"Transport":{group:"MOBILITE",icon:"&#128663;",version:"3.0.0",desc:"Vehicules, abonnements et mobilite",essential:[["title","Nom / description","text",1],["transporttype","Type de transport","select",0,["Voiture","Moto","Scooter","Velo","Velo electrique","Trottinette","Train","Bus","Tramway","Metro","Covoiturage","Taxi / VTC","Avion","Autre"]],["brand","Marque","text"],["model","Modele","text"]],advanced:[["ownership","Mode de possession","select",0,["Proprietaire","Location","Leasing","Abonnement","Occasion","Autre"]],["price","Prix d'achat (EUR)","number"],["monthly","Cout mensuel / abonnement (EUR)","number"],["subscription","Type d'abonnement","select",0,["Aucun","Navigo","TER","TGV Max","Velib","Tier","Lime","Autre"]],["subscriptionEnd","Fin d'abonnement","date"],["mileage","Kilometrage","number"],["registration","Immatriculation","text"],["firstUse","Mise en circulation","date"],["insurance","Echeance assurance","date"],["insuranceCost","Cout assurance (EUR/an)","number"],["inspection","Controle technique","date"],["maintenance","Prochain entretien","date"],["consumption","Consommation","text"],["description","Notes","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
-"Documents":{group:"DOCUMENTS",icon:"&#128196;",version:"3.0.0",desc:"Papiers importants et dates d'expiration",essential:[["title","Nom du document","text",1],["kind","Type de document","select",0,["Administratif","Assurance","Facture","Contrat","Sante","Autre"]],["issuer","Organisme emetteur","text"],["expiry","Date d'expiration","date"]],advanced:[["issued","Date d'emission","date"],["reference","Reference","text"],["file","Nom du fichier / lien","text"],["reminder","Rappel avant expiration","select",0,["7 jours","15 jours","30 jours","60 jours"]],["description","Notes","textarea"],["attachments","Pieces jointes (noms)","text"]]},
-"Connaissances":{group:"APPRENTISSAGE",icon:"&#128218;",version:"3.0.0",desc:"Notes, ressources et apprentissages",essential:[["title","Titre","text",1],["domain","Domaine","text"],["level","Niveau de maitrise","select",0,["A decouvrir","Debutant","Intermediaire","Avance","Maitrise"]]],advanced:[["source","Source / URL","text"],["description","Contenu / notes","textarea"],["tags","Tags","text"],["review","A revoir le","date"],["attachments","Pieces jointes (noms)","text"]]},
+"Transport":{group:"MODULES",icon:"&#128663;",version:"3.0.0",desc:"Vehicules, abonnements et mobilite",essential:[["title","Nom / description","text",1],["transporttype","Type de transport","select",0,["Voiture","Moto","Scooter","Velo","Velo electrique","Trottinette","Train","Bus","Tramway","Metro","Covoiturage","Taxi / VTC","Avion","Autre"]],["brand","Marque","text"],["model","Modele","text"]],advanced:[["ownership","Mode de possession","select",0,["Proprietaire","Location","Leasing","Abonnement","Occasion","Autre"]],["price","Prix d'achat (EUR)","number"],["monthly","Cout mensuel / abonnement (EUR)","number"],["subscription","Type d'abonnement","select",0,["Aucun","Navigo","TER","TGV Max","Velib","Tier","Lime","Autre"]],["subscriptionEnd","Fin d'abonnement","date"],["mileage","Kilometrage","number"],["registration","Immatriculation","text"],["firstUse","Mise en circulation","date"],["insurance","Echeance assurance","date"],["insuranceCost","Cout assurance (EUR/an)","number"],["inspection","Controle technique","date"],["maintenance","Prochain entretien","date"],["consumption","Consommation","text"],["description","Notes","textarea"],["tags","Tags","text"],["attachments","Pieces jointes (noms)","text"]]},
+"Documents":{group:"MODULES",icon:"&#128196;",version:"3.0.0",desc:"Papiers importants et dates d'expiration",essential:[["title","Nom du document","text",1],["kind","Type de document","select",0,["Administratif","Assurance","Facture","Contrat","Sante","Autre"]],["issuer","Organisme emetteur","text"],["expiry","Date d'expiration","date"]],advanced:[["issued","Date d'emission","date"],["reference","Reference","text"],["file","Nom du fichier / lien","text"],["reminder","Rappel avant expiration","select",0,["7 jours","15 jours","30 jours","60 jours"]],["description","Notes","textarea"],["attachments","Pieces jointes (noms)","text"]]},
+"Connaissances":{group:"MODULES",icon:"&#128218;",version:"3.0.0",desc:"Notes, ressources et apprentissages",essential:[["title","Titre","text",1],["domain","Domaine","text"],["level","Niveau de maitrise","select",0,["A decouvrir","Debutant","Intermediaire","Avance","Maitrise"]]],advanced:[["source","Source / URL","text"],["description","Contenu / notes","textarea"],["tags","Tags","text"],["review","A revoir le","date"],["attachments","Pieces jointes (noms)","text"]]},
 "Courses":{group:"QUOTIDIEN",icon:"&#128722;",version:"3.0.0",desc:"Listes d'achats et budget estime",essential:[["title","Nom de la liste","text",1],["store","Magasin","text"],["date","Date prevue","date"]],advanced:[["items","Articles (un par ligne)","textarea"],["budget","Budget estime (EUR)","number"],["description","Notes","textarea"],["tags","Tags","text"]]},
 "Repas":{group:"QUOTIDIEN",icon:"&#127858;",version:"3.0.0",desc:"Repas, recettes et preparation",essential:[["title","Nom du repas / recette","text",1],["meal","Type de repas","select",0,["Petit-dejeuner","Dejeuner","Diner","Collation"]],["date","Date prevue","date"]],advanced:[["ingredients","Ingredients","textarea"],["portions","Nombre de portions","number"],["prep","Temps de preparation (min)","number"],["recipe","Recette / preparation","textarea"],["tags","Tags","text"]]}
 };
@@ -362,8 +463,6 @@ const order = Object.keys(definitions);
 let current = "Accueil", editing = null, calMonth = new Date().getMonth(), calYear = new Date().getFullYear();
 let items = JSON.parse(localStorage.getItem("myLifeOS_v2_items") || "[]");
 let theme = localStorage.getItem("myLifeOS_theme") || "dark";
-
-// Pas de donnees d'exemple — l'utilisateur ajoute les siennes
 
 function save() {
   localStorage.setItem("myLifeOS_v2_items", JSON.stringify(items));
@@ -384,11 +483,7 @@ function autoBackup() {
   localStorage.setItem("myLifeOS_backups", JSON.stringify(backups));
   localStorage.setItem("myLifeOS_lastBackup", String(now));
 }
-
-function listBackups() {
-  return JSON.parse(localStorage.getItem("myLifeOS_backups") || "[]");
-}
-
+function listBackups() { return JSON.parse(localStorage.getItem("myLifeOS_backups") || "[]"); }
 function restoreBackup(index) {
   const backups = listBackups();
   if (!backups[index]) return;
@@ -398,7 +493,6 @@ function restoreBackup(index) {
   nav(); render();
   toast("Sauvegarde restauree");
 }
-
 function forceBackup() {
   const backups = JSON.parse(localStorage.getItem("myLifeOS_backups") || "[]");
   backups.unshift({date: new Date().toISOString(), count: items.length, data: JSON.stringify(items)});
@@ -408,19 +502,14 @@ function forceBackup() {
   if (current === "Parametres") render();
   toast("Sauvegarde manuelle effectuee");
 }
-
 function generateTransferCode() {
   const data = JSON.stringify(items);
   const encoded = btoa(unescape(encodeURIComponent(data)));
-  const ta = document.createElement("textarea");
-  ta.value = encoded;
-  document.body.appendChild(ta);
-  ta.select();
-  document.execCommand("copy");
-  ta.remove();
-  toast("Code de transfert copie dans le presse-papier");
+  navigator.clipboard.writeText(encoded).then(() => toast("Code de transfert copie")).catch(() => {
+    const ta = document.createElement("textarea"); ta.value = encoded; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    toast("Code de transfert copie dans le presse-papier");
+  });
 }
-
 function importTransferCode() {
   const code = prompt("Collez le code de transfert :");
   if (!code) return;
@@ -428,23 +517,20 @@ function importTransferCode() {
     const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
     if (!Array.isArray(data)) throw new Error("Format invalide");
     if (!confirm("Remplacer les " + items.length + " elements par " + data.length + " du code ?")) return;
-    items = data;
-    save(); nav(); render();
+    items = data; save(); nav(); render();
     toast("Import par code reussi : " + items.length + " elements");
   } catch(e) { alert("Code invalide : " + e.message); }
 }
 
-// === SAUVEGARDE SERVEUR (Proton Drive / Cloud) ===
+// === SERVER ===
 let serverAvailable = false;
 let serverConfig = {};
-
 async function checkServer() {
   try {
     const r = await fetch("/api/config", {signal: AbortSignal.timeout(1000)});
     if (r.ok) { serverAvailable = true; serverConfig = await r.json(); }
   } catch(e) { serverAvailable = false; }
 }
-
 async function saveToServer() {
   if (!serverAvailable) return;
   const now = Date.now();
@@ -455,7 +541,6 @@ async function saveToServer() {
     localStorage.setItem("myLifeOS_lastServerBackup", String(now));
   } catch(e) {}
 }
-
 async function forceSaveToServer() {
   if (!serverAvailable) { toast("Serveur non disponible. Lancez serveur.py"); return; }
   try {
@@ -465,99 +550,90 @@ async function forceSaveToServer() {
     else toast("Erreur : " + d.error);
   } catch(e) { toast("Erreur serveur : " + e.message); }
 }
-
 async function checkForUpdate() {
   if (!serverAvailable) { toast("Serveur non disponible"); return; }
   try {
     const r = await fetch("/api/check-update", {method:"POST"});
     const d = await r.json();
     if (d.update_available) {
-      if (confirm("Mise a jour disponible ! v" + d.remote_version + "\n\n" + (d.changelog || "") + "\n\nInstaller maintenant ?")) {
+      if (confirm("Mise a jour v" + d.remote_version + "\n\n" + (d.changelog || "") + "\n\nInstaller ?")) {
         const r2 = await fetch("/api/apply-update", {method:"POST"});
         const d2 = await r2.json();
-        if (d2.success) { toast("Mise a jour installee ! Rechargement..."); setTimeout(() => location.reload(), 1500); }
+        if (d2.success) { toast("Mise a jour installee !"); setTimeout(() => location.reload(), 1500); }
         else toast("Erreur : " + d2.error);
       }
-    } else {
-      toast("Vous etes a jour (v" + APP_VERSION + ")");
-    }
+    } else toast("Vous etes a jour (v" + APP_VERSION + ")");
   } catch(e) { toast("Erreur : " + e.message); }
 }
-
 async function setBackupDir() {
-  const dir = prompt("Chemin du dossier de sauvegarde :\n(ex: ~/Proton Drive/My Life OS Backups)", serverConfig.backup_dir_resolved || "");
+  const dir = prompt("Chemin du dossier de sauvegarde :", serverConfig.backup_dir_resolved || "");
   if (!dir) return;
   try {
     const r = await fetch("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({backup_dir: dir})});
     const d = await r.json();
-    if (d.success) { toast("Dossier configure : " + dir); await checkServer(); if (current === "Parametres") render(); }
+    if (d.success) { toast("Dossier configure"); await checkServer(); if (current === "Parametres") render(); }
   } catch(e) { toast("Erreur : " + e.message); }
 }
-
 async function setGitHubRepo() {
-  const repo = prompt("Depot GitHub (ex: utilisateur/my-life-os) :", serverConfig.github_repo || "");
+  const repo = prompt("Depot GitHub :", serverConfig.github_repo || "");
   if (!repo) return;
   try {
     const r = await fetch("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({github_repo: repo})});
     const d = await r.json();
-    if (d.success) { toast("Depot configure : " + repo); await checkServer(); if (current === "Parametres") render(); }
+    if (d.success) { toast("Depot configure"); await checkServer(); if (current === "Parametres") render(); }
   } catch(e) { toast("Erreur : " + e.message); }
 }
-
-async function listServerBackups() {
-  if (!serverAvailable) return [];
-  try {
-    const r = await fetch("/api/backups");
-    const d = await r.json();
-    return d.backups || [];
-  } catch(e) { return []; }
-}
-
 checkServer();
 setInterval(() => { if (serverAvailable) saveToServer(); }, 300000);
 
-// === SERVICE WORKER (PWA offline) ===
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
-
-// === INSTALL PROMPT (PWA) ===
+// === PWA ===
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 let deferredInstallPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
 function installApp() {
   if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); deferredInstallPrompt = null; }
-  else { alert("Pour installer :\n\niPhone : Safari > Partager > Sur l'ecran d'accueil\n\nAndroid : Menu (3 points) > Installer l'application"); }
+  else alert("Pour installer :\n\niPhone : Safari > Partager > Sur l'ecran d'accueil\n\nAndroid : Chrome > Menu > Installer l'application");
 }
 
 // === SIDEBAR TOGGLE ===
-let sidebarOpen = localStorage.getItem("myLifeOS_sidebar") !== "collapsed";
+let sidebarOpen = window.innerWidth > 760;
 function toggleSidebar() {
   sidebarOpen = !sidebarOpen;
-  document.getElementById("shell").classList.toggle("collapsed", !sidebarOpen);
+  document.getElementById("sidebar").classList.toggle("collapsed", !sidebarOpen);
+  document.getElementById("mainArea").classList.toggle("full", !sidebarOpen);
   document.getElementById("sidebarOverlay").classList.remove("show");
-  localStorage.setItem("myLifeOS_sidebar", sidebarOpen ? "open" : "collapsed");
-  closeMobileSidebar();
+  if (window.innerWidth <= 760) {
+    document.getElementById("sidebar").classList.remove("mobile-open");
+    document.getElementById("sidebarOverlay").classList.remove("show");
+  }
 }
 function openMobileSidebar() {
   document.getElementById("sidebar").classList.add("mobile-open");
+  document.getElementById("sidebar").classList.remove("collapsed");
   document.getElementById("sidebarOverlay").classList.add("show");
 }
 function closeMobileSidebar() {
   document.getElementById("sidebar").classList.remove("mobile-open");
   document.getElementById("sidebarOverlay").classList.remove("show");
 }
-if (!sidebarOpen) document.getElementById("shell").classList.add("collapsed");
+if (window.innerWidth <= 760) {
+  document.getElementById("sidebar").classList.add("collapsed");
+  document.getElementById("mainArea").classList.add("full");
+}
 
 // === THEME ===
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", theme);
-  document.getElementById("themeToggle").textContent = theme === "dark" ? "\u{1F319}" : "\u{2600}\u{FE0F}";
+  const icon = theme === "dark" ? "\u{1F319}" : "\u{2600}\u{FE0F}";
+  document.getElementById("themeToggle").textContent = icon;
+  const mt = document.getElementById("mobileThemeToggle");
+  if (mt) mt.textContent = icon;
   localStorage.setItem("myLifeOS_theme", theme);
 }
 document.getElementById("themeToggle").onclick = () => { theme = theme === "dark" ? "light" : "dark"; applyTheme(); };
 applyTheme();
 
-// === DATE HELPERS ===
+// === HELPERS ===
 function daysUntil(dateStr) { if (!dateStr) return Infinity; return Math.ceil((new Date(dateStr) - new Date(today())) / 86400000); }
 function dueClass(dateStr) { const d = daysUntil(dateStr); return d < 0 ? "overdue" : d <= 7 ? "soon" : "ok"; }
 function dueLabel(dateStr) { const d = daysUntil(dateStr); return d < 0 ? "En retard (" + Math.abs(d) + "j)" : d === 0 ? "Aujourd'hui" : d === 1 ? "Demain" : d <= 7 ? "Dans " + d + "j" : dateStr; }
@@ -589,21 +665,26 @@ function renderAlerts() {
 
 // === NAV ===
 function nav() {
-  let groups = {};
+  const groups = {};
   order.forEach(c => (groups[definitions[c].group] ??= []).push(c));
-  let h = `<button class="${current === "Accueil" ? "active" : ""}" onclick="go('Accueil')">Accueil <span class="count">${items.length}</span></button>`;
+  let h = `<div class="nav-section"><div class="nav-label">Principal</div>`;
+  h += `<button class="nav-btn${current === "Accueil" ? " active" : ""}" onclick="go('Accueil')"><span class="nav-icon">&#127968;</span>Accueil<span class="nav-count">${items.length}</span></button>`;
   for (let g in groups) {
-    h += `<div class="navlabel">${g}</div>`;
+    if (g !== Object.keys(groups)[0]) h += `</div><div class="nav-section"><div class="nav-label">${g}</div>`;
     groups[g].forEach(c => {
-      h += `<button class="${current === c ? "active" : ""}" onclick="go('${c}')">${c} <span class="count">${items.filter(x => x.category === c).length}</span></button>`;
+      const count = items.filter(x => x.category === c).length;
+      const icon = definitions[c].icon;
+      h += `<button class="nav-btn${current === c ? " active" : ""}" onclick="go('${c}')"><span class="nav-icon">${icon}</span>${c}<span class="nav-count">${count}</span></button>`;
     });
   }
-  h += `<div class="navlabel">OUTILS</div>`;
-  h += `<button class="${current === "Calendrier" ? "active" : ""}" onclick="go('Calendrier')">Calendrier <span class="count">&#128197;</span></button>`;
-  h += `<button class="${current === "Navigateur" ? "active" : ""}" onclick="go('Navigateur')">Navigateur <span class="count">&#8599;</span></button>`;
-  h += `<button class="${current === "Parametres" ? "active" : ""}" onclick="go('Parametres')">Parametres <span class="count">&#9881;</span></button>`;
+  h += `</div><div class="nav-section"><div class="nav-label">OUTILS</div>`;
+  h += `<button class="nav-btn${current === "Calendrier" ? " active" : ""}" onclick="go('Calendrier')"><span class="nav-icon">&#128197;</span>Calendrier</button>`;
+  h += `<button class="nav-btn${current === "Navigateur" ? " active" : ""}" onclick="go('Navigateur')"><span class="nav-icon">&#127760;</span>Navigateur</button>`;
+  h += `</div><div class="nav-section"><div class="nav-label">SYSTEME</div>`;
+  h += `<button class="nav-btn${current === "Parametres" ? " active" : ""}" onclick="go('Parametres')"><span class="nav-icon">&#9881;</span>Parametres</button>`;
+  h += `</div>`;
   document.getElementById("nav").innerHTML = h;
-  document.getElementById("sideFooter").innerHTML = "My Life OS v" + APP_VERSION + " · Ocean<br>Sauvegarde auto active";
+  document.getElementById("sideFooter").innerHTML = `<div class="user-row"><div class="user-avatar">U</div><div class="user-name">Utilisateur</div></div><div class="version">My Life OS v${APP_VERSION} · Ocean</div><div class="version">Sauvegarde auto active</div>`;
   renderMobileNav();
 }
 
@@ -614,7 +695,7 @@ function renderMobileNav() {
     {id:"Accueil",icon:"&#127968;",label:"Accueil"},
     {id:"Taches",icon:"&#9745;",label:"Taches"},
     {id:"Projets",icon:"&#128204;",label:"Projets"},
-    {id:"Depenses",icon:"&#8595;",label:"Depenses"},
+    {id:"Depenses",icon:"&#128176;",label:"Depenses"},
     {id:"Calendrier",icon:"&#128197;",label:"Agenda"},
     {id:"Contacts",icon:"&#128100;",label:"Contacts"},
     {id:"Parametres",icon:"&#9881;",label:"Reglages"}
@@ -622,35 +703,26 @@ function renderMobileNav() {
   mn.innerHTML = tabs.map(t =>
     `<button class="${current === t.id ? 'active' : ''}" onclick="go('${t.id}')"><span class="nav-icon">${t.icon}</span>${t.label}</button>`
   ).join("");
-  const mt = document.getElementById("mobileThemeToggle");
-  if (mt) mt.textContent = theme === "dark" ? "\u{1F319}" : "\u{2600}\u{FE0F}";
 }
 
-// Mobile events
 document.addEventListener("DOMContentLoaded", () => {
   const mt = document.getElementById("mobileThemeToggle");
   if (mt) mt.addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; applyTheme(); renderMobileNav(); });
   const mb = document.getElementById("mobileNewBtn");
-  if (mb) mb.addEventListener("click", () => document.getElementById("newBtn").click());
+  if (mb) mb.addEventListener("click", () => openForm());
 });
 
 function go(c) {
   current = c;
   closeMobileSidebar();
-  document.getElementById("pageTitle").textContent = c;
+  document.getElementById("pageTitle").textContent = c === "Accueil" ? "Tableau de bord" : c;
   const def = definitions[c];
-  document.getElementById("eyebrow").textContent =
+  document.getElementById("pageSub").textContent =
     c === "Accueil" ? "Votre tableau de bord personnel · v" + APP_VERSION :
     c === "Calendrier" ? "Vue mensuelle" :
     c === "Navigateur" ? "Navigateur integre" :
-    c === "Parametres" ? "Preferences et donnees" :
-    def ? def.group + " · MODULE v" + def.version : "";
-  document.getElementById("pageSub").textContent =
-    c === "Accueil" ? "Centralisez vos taches, projets et informations du quotidien." :
-    c === "Calendrier" ? "Visualisez vos echeances et evenements sur un mois." :
-    c === "Navigateur" ? "Accedez au Web depuis votre espace My Life OS." :
-    c === "Parametres" ? "Gerez vos donnees, sauvegardes et preferences." :
-    def ? def.desc : "";
+    c === "Parametres" ? "Configuration de l'application" :
+    def ? def.group + " · " + def.desc : "";
   document.getElementById("search").value = "";
   document.getElementById("statusFilter").value = "";
   nav(); render();
@@ -668,17 +740,19 @@ function renderDashboard() {
   const upcoming = items.filter(x => x.due && daysUntil(x.due) >= 0 && daysUntil(x.due) <= 7 && x.status !== "Termine");
   const overdue = items.filter(x => x.due && daysUntil(x.due) < 0 && x.status !== "Termine");
   const done = items.filter(x => x.status === "Termine");
+  const activeProjets = items.filter(x => x.category === "Projets" && x.status === "En cours");
 
-  let html = `<div class="dashboard">
-    <div class="stat-card turquoise"><div class="stat-label">Elements totaux</div><div class="stat-value accent">${items.length}</div><div class="stat-detail">${done.length} termines</div></div>
-    <div class="stat-card red"><div class="stat-label">Depenses du mois</div><div class="stat-value red">${totalDep.toFixed(2)} EUR</div><div class="stat-detail">${depenses.length} transaction(s)</div></div>
-    <div class="stat-card green"><div class="stat-label">Revenus du mois</div><div class="stat-value green">${totalRev.toFixed(2)} EUR</div><div class="stat-detail">Solde : ${(totalRev - totalDep).toFixed(2)} EUR</div></div>
-    <div class="stat-card amber"><div class="stat-label">Taches urgentes</div><div class="stat-value amber">${urgentTasks.length}</div><div class="stat-detail">${overdue.length} en retard</div></div>
-    <div class="stat-card purple"><div class="stat-label">Echeances proches</div><div class="stat-value" style="color:var(--purple)">${upcoming.length}</div><div class="stat-detail">Dans les 7 prochains jours</div></div>
+  let html = `<div class="stats-row">
+    <div class="stat-tile" onclick="go('Revenus')"><div class="label">Revenus du mois</div><div class="value" style="color:var(--accent2)">${totalRev.toFixed(0)} EUR</div><div class="sub"><span class="up">&#9650;</span> ${revenus.length} entree(s)</div></div>
+    <div class="stat-tile" onclick="go('Depenses')"><div class="label">Depenses du mois</div><div class="value" style="color:var(--red)">${totalDep.toFixed(0)} EUR</div><div class="sub"><span class="down">&#9660;</span> ${depenses.length} depense(s)</div></div>
+    <div class="stat-tile" onclick="go('Taches')"><div class="label">Taches</div><div class="value">${items.filter(x => x.category === "Taches" && x.status !== "Termine").length}</div><div class="sub">${urgentTasks.length} urgente(s)</div></div>
+    <div class="stat-tile" onclick="go('Projets')"><div class="label">Projets</div><div class="value">${activeProjets.length}</div><div class="sub">${items.filter(x => x.category === "Projets").length} au total</div></div>
   </div>`;
 
+  html += `<div class="grid-2">`;
   html += renderExpenseBreakdown();
   html += renderFinanceChart();
+  html += `</div>`;
   html += renderMonthlyRecap();
   document.getElementById("dashboard").innerHTML = html;
 }
@@ -686,23 +760,22 @@ function renderDashboard() {
 function renderExpenseBreakdown() {
   const now = today(), thisMonth = now.slice(0, 7);
   const deps = items.filter(x => x.category === "Depenses" && (x.date || "").startsWith(thisMonth));
-  if (!deps.length) return "";
+  if (!deps.length) return `<div class="card"><div class="card-header"><h3><span class="dot" style="background:var(--accent3)"></span>Repartition</h3></div><p style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Aucune depense ce mois</p></div>`;
   const byType = {};
-  deps.forEach(x => { const t = x.expensetype || x.category_detail || "Autre"; byType[t] = (byType[t] || 0) + (parseFloat(x.amount) || 0); });
+  deps.forEach(x => { const t = x.expensetype || "Autre"; byType[t] = (byType[t] || 0) + (parseFloat(x.amount) || 0); });
   const sorted = Object.entries(byType).sort((a, b) => b[1] - a[1]);
   const total = sorted.reduce((s, e) => s + e[1], 0);
-  const colors = ["var(--red)","var(--amber)","var(--accent)","var(--purple)","var(--info)","var(--green)","var(--muted)"];
-  return `<div class="chart-container"><div class="chart-title">Depenses par categorie <span>${thisMonth}</span></div>
-    ${sorted.map((e, i) => {
+  const colors = ["var(--accent)","var(--accent2)","var(--accent3)","var(--orange)","var(--red)","var(--muted)","var(--info)"];
+  return `<div class="card"><div class="card-header"><h3><span class="dot" style="background:var(--accent3)"></span>Repartition ${thisMonth}</h3><button class="more-btn" onclick="go('Depenses')">&#8594;</button></div>
+    ${sorted.slice(0, 7).map((e, i) => {
       const pct = total > 0 ? (e[1] / total * 100) : 0;
       return `<div style="display:flex;align-items:center;gap:10px;margin:4px 0;font-size:12px">
-        <span style="width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e[0])}</span>
-        <div style="flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${colors[i % colors.length]};border-radius:4px"></div></div>
-        <span style="min-width:70px;text-align:right;font-weight:700;color:${colors[i % colors.length]}">${e[1].toFixed(2)} EUR</span>
-        <span style="min-width:35px;text-align:right;color:var(--muted)">${pct.toFixed(0)}%</span>
+        <span style="width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e[0])}</span>
+        <div style="flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${colors[i % colors.length]};border-radius:3px"></div></div>
+        <span style="min-width:60px;text-align:right;font-weight:700;color:${colors[i % colors.length]};font-size:11px">${e[1].toFixed(0)} EUR</span>
       </div>`;
     }).join("")}
-    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;font-weight:700;text-align:right">Total : ${total.toFixed(2)} EUR</div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;font-weight:700;text-align:right">Total : ${total.toFixed(0)} EUR</div>
   </div>`;
 }
 
@@ -717,24 +790,22 @@ function renderFinanceChart() {
     maxVal = Math.max(maxVal, dep, rev);
     return {dep, rev, label: mn[parseInt(m.slice(5, 7)) - 1]};
   });
-  return `<div class="chart-container"><div class="chart-title">Finances <span>6 derniers mois</span></div><div class="chart-bars">${data.map(d => `<div class="chart-bar"><div class="chart-bar-value">${d.rev > 0 ? d.rev.toFixed(0) : ""}</div><div class="chart-bar-inner" style="height:${Math.max(2, d.rev / maxVal * 100)}%;background:var(--green);opacity:.7"></div><div class="chart-bar-label">${d.label}</div></div><div class="chart-bar"><div class="chart-bar-value">${d.dep > 0 ? d.dep.toFixed(0) : ""}</div><div class="chart-bar-inner" style="height:${Math.max(2, d.dep / maxVal * 100)}%;background:var(--red);opacity:.7"></div><div class="chart-bar-label"></div></div>`).join("")}</div><div class="chart-legend"><span><i style="background:var(--green)"></i> Revenus</span><span><i style="background:var(--red)"></i> Depenses</span></div></div>`;
+  return `<div class="card"><div class="card-header"><h3><span class="dot" style="background:var(--accent)"></span>Finances 6 mois</h3></div><div class="chart-bars">${data.map(d => `<div class="chart-bar"><div class="chart-bar-value">${d.rev > 0 ? d.rev.toFixed(0) : ""}</div><div class="chart-bar-inner" style="height:${Math.max(2, d.rev / maxVal * 100)}%;background:var(--accent2)"></div><div class="chart-bar-label">${d.label}</div></div><div class="chart-bar"><div class="chart-bar-value">${d.dep > 0 ? d.dep.toFixed(0) : ""}</div><div class="chart-bar-inner" style="height:${Math.max(2, d.dep / maxVal * 100)}%;background:var(--red)"></div><div class="chart-bar-label"></div></div>`).join("")}</div><div class="chart-legend"><span><i style="background:var(--accent2)"></i> Revenus</span><span><i style="background:var(--red)"></i> Depenses</span></div></div>`;
 }
 
 function renderMonthlyRecap() {
-  const now = today(), thisMonth = now.slice(0, 7);
   const tasks = items.filter(x => x.category === "Taches");
   const tasksDone = tasks.filter(x => x.status === "Termine").length;
-  const tasksTotal = tasks.filter(x => x.status !== "Termine").length;
+  const tasksActive = tasks.filter(x => x.status !== "Termine").length;
   const projsActive = items.filter(x => x.category === "Projets" && x.status === "En cours").length;
   const docsExpiring = items.filter(x => x.category === "Documents" && x.expiry && daysUntil(x.expiry) <= 30 && daysUntil(x.expiry) >= 0).length;
   const transAbos = items.filter(x => x.category === "Transport" && x.monthly).reduce((s, x) => s + (parseFloat(x.monthly) || 0), 0);
   const contacts = items.filter(x => x.category === "Contacts").length;
-
-  return `<div class="recap"><h4>Recap du mois</h4><div class="recap-grid">
-    <div class="recap-item"><strong>${tasksTotal} tache(s) en cours</strong>${tasksDone} terminee(s) au total</div>
+  return `<div class="recap"><h4><span class="dot" style="background:var(--accent2)"></span>Recap du mois</h4><div class="recap-grid">
+    <div class="recap-item"><strong>${tasksActive} tache(s) en cours</strong>${tasksDone} terminee(s) au total</div>
     <div class="recap-item"><strong>${projsActive} projet(s) actif(s)</strong>En cours de realisation</div>
     <div class="recap-item"><strong>${docsExpiring} document(s)</strong>Expirent dans 30 jours</div>
-    <div class="recap-item"><strong>${transAbos.toFixed(2)} EUR/mois</strong>Abonnements transport</div>
+    <div class="recap-item"><strong>${transAbos.toFixed(0)} EUR/mois</strong>Abonnements transport</div>
     <div class="recap-item"><strong>${contacts} contact(s)</strong>Dans votre carnet</div>
     <div class="recap-item"><strong>${listBackups().length} sauvegarde(s)</strong>Automatiques conservees</div>
   </div></div>`;
@@ -749,20 +820,10 @@ function renderCalendar() {
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const prevDays = new Date(calYear, calMonth, 0).getDate();
   const dateFields = ["due","date","expiry","insurance","inspection","maintenance","next","subscriptionEnd","warranty","purchase","review"];
-
   const eventsByDate = {};
-  items.forEach(x => {
-    dateFields.forEach(f => {
-      if (!x[f]) return;
-      (eventsByDate[x[f]] ??= []).push(x);
-    });
-  });
-
+  items.forEach(x => { dateFields.forEach(f => { if (x[f]) (eventsByDate[x[f]] ??= []).push(x); }); });
   let cells = "";
-  for (let i = 0; i < startDay; i++) {
-    const d = prevDays - startDay + i + 1;
-    cells += `<div class="cal-cell other"><div class="cal-date">${d}</div></div>`;
-  }
+  for (let i = 0; i < startDay; i++) cells += `<div class="cal-cell other"><div class="cal-date">${prevDays - startDay + i + 1}</div></div>`;
   const todayStr = today();
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -772,14 +833,13 @@ function renderCalendar() {
     cells += `<div class="cal-cell ${isToday ? "today" : ""}"><div class="cal-date">${d}</div>${unique.slice(0, 3).map(e => {
       const cls = e.category === "Taches" || e.category === "Projets" ? "task" : e.category === "Depenses" ? "expense" : e.category === "Revenus" ? "income" : e.category === "Documents" ? "doc" : "other";
       return `<div class="cal-event ${cls}" onclick="event.stopPropagation();editItem(${e.id})" title="${esc(e.title)}">${esc(e.title)}</div>`;
-    }).join("")}${unique.length > 3 ? `<div style="font-size:9px;color:var(--muted)">+${unique.length - 3} autre(s)</div>` : ""}</div>`;
+    }).join("")}${unique.length > 3 ? `<div style="font-size:9px;color:var(--muted)">+${unique.length - 3}</div>` : ""}</div>`;
   }
   const remaining = 42 - startDay - daysInMonth;
   for (let i = 1; i <= remaining; i++) cells += `<div class="cal-cell other"><div class="cal-date">${i}</div></div>`;
-
-  document.getElementById("calendarView").innerHTML = `
-    <div class="cal-header"><h3>${monthNames[calMonth]} ${calYear}</h3><div class="cal-nav"><button onclick="calPrev()">&#9664; Mois precedent</button><button onclick="calToday()">Aujourd'hui</button><button onclick="calNext()">Mois suivant &#9654;</button></div></div>
-    <div class="cal-grid">${dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("")}${cells}</div>`;
+  document.getElementById("calendarView").innerHTML = `<div class="cal-wrap">
+    <div class="cal-header"><h3>${monthNames[calMonth]} ${calYear}</h3><div class="cal-nav"><button onclick="calPrev()">&#9664; Precedent</button><button onclick="calToday()">Aujourd'hui</button><button onclick="calNext()">Suivant &#9654;</button></div></div>
+    <div class="cal-grid">${dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("")}${cells}</div></div>`;
 }
 function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
 function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
@@ -793,50 +853,30 @@ function setExpenseView(v) {
   document.getElementById("viewKanban").classList.toggle("active", v === "kanban");
   render();
 }
-
 function initYearFilter() {
   const years = new Set();
-  items.filter(x => x.category === "Depenses" || x.category === "Revenus").forEach(x => {
-    if (x.date) years.add(x.date.substring(0, 4));
-  });
+  items.filter(x => x.category === "Depenses" || x.category === "Revenus").forEach(x => { if (x.date) years.add(x.date.substring(0, 4)); });
   if (!years.size) years.add(new Date().getFullYear().toString());
   const sel = document.getElementById("yearFilter");
-  const sorted = [...years].sort().reverse();
-  sel.innerHTML = '<option value="">Toutes les annees</option>' + sorted.map(y => `<option value="${y}">${y}</option>`).join("");
+  sel.innerHTML = '<option value="">Toutes les annees</option>' + [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join("");
 }
-
 function filterByMonth(list) {
   const m = document.getElementById("monthFilter").value;
   const y = document.getElementById("yearFilter").value;
-  return list.filter(x => {
-    if (!x.date) return !m && !y;
-    if (m && x.date.substring(5, 7) !== m) return false;
-    if (y && x.date.substring(0, 4) !== y) return false;
-    return true;
-  });
+  return list.filter(x => { if (!x.date) return !m && !y; if (m && x.date.substring(5, 7) !== m) return false; if (y && x.date.substring(0, 4) !== y) return false; return true; });
 }
-
 function renderKanban(expenseItems) {
   const groups = {};
-  expenseItems.forEach(x => {
-    const cat = x.expensetype || "Autre";
-    (groups[cat] ??= []).push(x);
-  });
-  const sortedCats = Object.keys(groups).sort();
+  expenseItems.forEach(x => { const cat = x.expensetype || "Autre"; (groups[cat] ??= []).push(x); });
   let html = "";
-  for (const cat of sortedCats) {
+  for (const cat of Object.keys(groups).sort()) {
     const catItems = groups[cat];
     const total = catItems.reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
     html += `<div class="kanban-col"><div class="kanban-header"><h4>${esc(cat)}</h4><span class="kanban-total">-${total.toFixed(2)} EUR</span></div><div class="kanban-items">`;
     catItems.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     for (const x of catItems) {
-      const pills = [];
-      if (x.payment) pills.push(x.payment);
-      if (x.recurrence) pills.push(x.recurrence);
-      if (x.provider) pills.push(x.provider);
-      html += `<div class="kanban-card" onclick="editItem(${x.id})">`;
-      html += `<div class="kc-title">${esc(x.title)}</div>`;
-      html += `<div class="kc-amount">-${(parseFloat(x.amount) || 0).toFixed(2)} EUR</div>`;
+      const pills = [x.payment, x.recurrence, x.provider].filter(Boolean);
+      html += `<div class="kanban-card" onclick="editItem(${x.id})"><div class="kc-title">${esc(x.title)}</div><div class="kc-amount">-${(parseFloat(x.amount) || 0).toFixed(2)} EUR</div>`;
       if (x.date) html += `<div class="kc-meta">${x.date}</div>`;
       if (pills.length) html += `<div class="kc-pills">${pills.map(p => `<span class="kc-pill">${esc(p)}</span>`).join("")}</div>`;
       html += `</div>`;
@@ -852,71 +892,60 @@ function render() {
   document.getElementById("browser").style.display = isWeb ? "block" : "none";
   document.getElementById("calendarView").style.display = isCal ? "block" : "none";
   const showKanban = isExpensePage && expenseView === "kanban";
-  document.getElementById("cards").style.display = (isWeb || isSettings || isCal || showKanban) ? "none" : "grid";
+  document.getElementById("cards").style.display = (isWeb || isSettings || isCal || showKanban || current === "Accueil") ? "none" : "grid";
   document.getElementById("kanbanView").style.display = showKanban ? "flex" : "none";
   document.getElementById("expenseControls").style.display = isExpensePage ? "flex" : "none";
-  document.getElementById("toolbar").style.display = (isWeb || isSettings || isCal) ? "none" : "flex";
-  document.getElementById("newBtn").style.display = (isWeb || isSettings || isCal) ? "none" : "";
+  document.getElementById("toolbar").style.display = (isWeb || isSettings || isCal || current === "Accueil") ? "none" : "flex";
+  document.getElementById("newBtn").style.display = (isWeb || isSettings || isCal || current === "Accueil") ? "none" : "";
   document.getElementById("printBtn").style.display = (isWeb || isCal) ? "none" : "";
   document.getElementById("settingsView").innerHTML = isSettings ? renderSettings() : "";
   if (isExpensePage) initYearFilter();
-
   renderAlerts();
   renderDashboard();
   if (isCal) { renderCalendar(); return; }
-  if (isWeb || isSettings) return;
+  if (isWeb || isSettings || current === "Accueil") return;
 
   const q = document.getElementById("search").value.toLowerCase();
   const s = document.getElementById("statusFilter").value;
   const sort = document.getElementById("sortSelect").value;
-
-  let shown = items.filter(x => (current === "Accueil" || x.category === current) && (!s || x.status === s) && (!q || JSON.stringify(x).toLowerCase().includes(q)));
+  let shown = items.filter(x => x.category === current && (!s || x.status === s) && (!q || JSON.stringify(x).toLowerCase().includes(q)));
   if (isExpensePage) shown = filterByMonth(shown);
-  if (showKanban && current === "Depenses") { renderKanban(shown); document.getElementById("total").textContent = shown.length + " depense" + (shown.length > 1 ? "s" : ""); return; }
-
+  if (showKanban && current === "Depenses") { renderKanban(shown); document.getElementById("total").textContent = shown.length + " depense(s)"; return; }
   if (sort === "alpha") shown.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   else if (sort === "due") shown.sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
   else if (sort === "amount") shown.sort((a, b) => (parseFloat(b.amount) || 0) - (parseFloat(a.amount) || 0));
   else if (sort === "priority") { const p = {"Urgente":0,"Haute":1,"Normale":2,"Basse":3}; shown.sort((a, b) => (p[a.priority] ?? 4) - (p[b.priority] ?? 4)); }
   else shown.sort((a, b) => (b.id || 0) - (a.id || 0));
-
-  document.getElementById("total").textContent = shown.length + " element" + (shown.length > 1 ? "s" : "");
-
+  document.getElementById("total").textContent = shown.length + " element(s)";
   if (!shown.length) {
-    document.getElementById("cards").innerHTML = `<div class="empty">Aucun element ici.<br><br><button class="primary" onclick="openForm()">+ Creer le premier element</button></div>`;
+    document.getElementById("cards").innerHTML = `<div class="empty">Aucun element ici.<br><br><button class="btn-primary" onclick="openForm()">+ Creer le premier</button></div>`;
     return;
   }
-
   document.getElementById("cards").innerHTML = shown.map(x => {
     const hasAmount = x.amount && parseFloat(x.amount) > 0;
     const isExpense = x.category === "Depenses";
     const isIncome = x.category === "Revenus";
-    const isContact = x.category === "Contacts";
     const hasProgress = x.progress && x.category === "Projets";
     const hasPJ = x.attachments && x.attachments.trim();
     const pjCount = hasPJ ? x.attachments.split(",").length : 0;
     const tags = (x.tags || "").split(",").map(t => t.trim()).filter(Boolean);
-
     let c = `<article class="item" onclick="editItem(${x.id})"><div class="itemtop"><span class="cat">${esc(x.category)}</span>`;
     if (x.status) c += `<span class="status ${statusClass(x.status)}">${esc(x.status)}</span>`;
     c += `</div>`;
     if (x.priority) c += `<span class="priority-dot ${priorityClass(x.priority)}" title="${esc(x.priority)}"></span>`;
     c += `<h3 style="display:inline">${esc(x.title)}</h3>`;
-
     if (hasAmount) c += `<div class="item-amount ${isExpense ? "expense" : isIncome ? "income" : ""}">${isExpense ? "-" : "+"}${parseFloat(x.amount).toFixed(2)} EUR</div>`;
     if (x.price && !hasAmount) c += `<div class="item-amount">${parseFloat(x.price).toFixed(2)} EUR</div>`;
     if (hasProgress) { const pct = Math.min(100, Math.max(0, parseInt(x.progress) || 0)); c += `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div style="font-size:11px;color:var(--accent);font-weight:700">${pct}%</div>`; }
-
     const desc = x.description || x.goal || x.model || x.kind || x.tasktype || x.specialty || "";
     if (desc) c += `<div class="desc">${esc(desc)}</div>`;
-
     c += `<div class="meta">`;
-    if (x.tasktype && x.tasktype !== "Autre") c += `<span class="pill" style="background:rgba(0,191,165,.15);color:var(--accent);font-weight:700">${esc(x.tasktype)}</span>`;
-    if (x.transporttype && x.transporttype !== "Autre") c += `<span class="pill" style="background:rgba(64,196,255,.15);color:var(--info);font-weight:700">${esc(x.transporttype)}</span>`;
-    if (x.contacttype && x.contacttype !== "Autre") c += `<span class="pill" style="background:rgba(0,191,165,.15);color:var(--accent);font-weight:700">${esc(x.contacttype)}</span>`;
-    if (x.expensetype && x.expensetype !== "Autre") c += `<span class="pill" style="background:rgba(255,82,82,.15);color:var(--red);font-weight:700">${esc(x.expensetype)}</span>`;
+    if (x.tasktype && x.tasktype !== "Autre") c += `<span class="pill" style="background:rgba(14,165,233,.12);color:var(--accent);font-weight:700">${esc(x.tasktype)}</span>`;
+    if (x.transporttype && x.transporttype !== "Autre") c += `<span class="pill" style="background:rgba(14,165,233,.12);color:var(--info);font-weight:700">${esc(x.transporttype)}</span>`;
+    if (x.contacttype && x.contacttype !== "Autre") c += `<span class="pill" style="background:rgba(14,165,233,.12);color:var(--accent);font-weight:700">${esc(x.contacttype)}</span>`;
+    if (x.expensetype && x.expensetype !== "Autre") c += `<span class="pill" style="background:rgba(239,68,68,.12);color:var(--red);font-weight:700">${esc(x.expensetype)}</span>`;
     if (x.payment) c += `<span class="pill">${esc(x.payment)}</span>`;
-    if (x.recurrence && x.recurrence !== "Ponctuelle") c += `<span class="pill" style="background:rgba(179,136,255,.15);color:var(--purple);font-weight:600">${esc(x.recurrence)}</span>`;
+    if (x.recurrence && x.recurrence !== "Ponctuelle") c += `<span class="pill" style="background:rgba(139,92,246,.12);color:var(--purple);font-weight:600">${esc(x.recurrence)}</span>`;
     if (x.provider) c += `<span class="pill">${esc(x.provider)}</span>`;
     if (x.due) c += `<span class="due-pill ${dueClass(x.due)}">${dueLabel(x.due)}</span>`;
     if (x.expiry) c += `<span class="due-pill ${dueClass(x.expiry)}">Expire: ${dueLabel(x.expiry)}</span>`;
@@ -925,7 +954,7 @@ function render() {
     if (x.location) c += `<span class="pill">${esc(x.location)}</span>`;
     if (x.cost && parseFloat(x.cost) > 0) c += `<span class="pill amount">${parseFloat(x.cost).toFixed(2)} EUR</span>`;
     if (x.monthly && parseFloat(x.monthly) > 0) c += `<span class="pill amount">${parseFloat(x.monthly).toFixed(2)} EUR/mois</span>`;
-    if (x.subscription && x.subscription !== "Aucun") c += `<span class="pill" style="background:rgba(179,136,255,.15);color:var(--purple);font-weight:600">${esc(x.subscription)}</span>`;
+    if (x.subscription && x.subscription !== "Aucun") c += `<span class="pill" style="background:rgba(139,92,246,.12);color:var(--purple);font-weight:600">${esc(x.subscription)}</span>`;
     if (x.subscriptionEnd) c += `<span class="due-pill ${dueClass(x.subscriptionEnd)}">Abo: ${dueLabel(x.subscriptionEnd)}</span>`;
     if (x.insuranceCost && parseFloat(x.insuranceCost) > 0) c += `<span class="pill">Assurance: ${parseFloat(x.insuranceCost).toFixed(0)} EUR/an</span>`;
     if (x.contact) c += `<span class="pill">${esc(x.contact)}</span>`;
@@ -944,52 +973,43 @@ function renderSettings() {
   const totalDep = items.filter(x => x.category === "Depenses").reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
   const totalRev = items.filter(x => x.category === "Revenus").reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
   const backups = listBackups();
-  return `<div class="settings">
-    <div class="settings-section"><h3>Installer sur votre telephone</h3>
-    <p>Accedez a My Life OS comme une vraie application depuis votre telephone, tablette ou PC.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="primary" onclick="installApp()">Installer l'application</button></div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.6">
-    <strong>iPhone / iPad :</strong> Safari &rarr; Partager (icone carree) &rarr; Sur l'ecran d'accueil<br>
-    <strong>Android :</strong> Chrome &rarr; Menu (3 points) &rarr; Installer l'application<br>
-    <strong>PC :</strong> Chrome &rarr; Barre d'adresse &rarr; Icone d'installation</div></div>
-    <div class="settings-section"><h3>Version</h3><p>My Life OS v${APP_VERSION} - Theme Ocean (${APP_DATE})<br>${items.length} element(s) enregistre(s)<br>Depenses totales : ${totalDep.toFixed(2)} EUR | Revenus totaux : ${totalRev.toFixed(2)} EUR</p>
-    <div style="margin-top:12px"><strong>Modules :</strong></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:6px">${order.map(c => `<div style="background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px"><strong>${c}</strong><br><span style="color:var(--accent);font-size:11px">v${definitions[c].version}</span></div>`).join("")}</div></div>
-    <div class="settings-section"><h3>Sauvegardes automatiques</h3><p>Une sauvegarde est creee automatiquement toutes les heures. Les 5 dernieres sont conservees.</p>
-    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="primary" onclick="forceBackup()">Sauvegarder maintenant</button></div>
-    ${backups.length ? backups.map((b, i) => `<div class="backup-item"><span>${new Date(b.date).toLocaleString("fr-FR")} · ${b.count} elements</span><button class="secondary" onclick="restoreBackup(${i})">Restaurer</button></div>`).join("") : "<p>Aucune sauvegarde pour le moment.</p>"}
+  return `
+    <div class="settings-section"><h3>&#127912; Apparence</h3>
+      <div class="setting-row"><div><div class="setting-label">Theme sombre</div><div class="setting-desc">Basculer entre mode clair et sombre</div></div><button class="toggle${theme === "dark" ? " on" : ""}" onclick="this.classList.toggle('on');theme=theme==='dark'?'light':'dark';applyTheme()"></button></div>
+      <div class="setting-row"><div><div class="setting-label">Palette de couleurs</div><div class="setting-desc">Jeu de couleurs actuel</div></div><span style="font-size:12px;color:var(--accent);font-weight:600">Ocean (Bleu-Turquoise)</span></div>
     </div>
-    <div class="settings-section"><h3>Export / Import</h3><p>Exportez vos donnees en fichier JSON ou transferez-les entre navigateurs avec un code.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="primary" onclick="exportData()">Exporter (JSON)</button>
-      <button class="secondary" onclick="document.getElementById('importFile').click()">Importer JSON...</button>
-      <button class="secondary" onclick="generateTransferCode()">Copier code transfert</button>
-      <button class="secondary" onclick="importTransferCode()">Coller code transfert</button>
-      <button class="danger" onclick="clearAll()">Tout effacer</button>
-    </div><input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)"></div>
-    <div class="settings-section"><h3>Sauvegarde Cloud / Proton Drive</h3>
-    ${serverAvailable ? `<p style="color:var(--green)">&#10003; Serveur actif — sauvegardes automatiques sur fichier</p>
-    <p style="font-size:12px;color:var(--muted)">Dossier : ${esc(serverConfig.backup_dir_resolved || "non configure")}<br>
-    ${serverConfig.backup_dir_exists ? '<span style="color:var(--green)">Dossier existe</span>' : '<span style="color:var(--amber)">Dossier sera cree a la prochaine sauvegarde</span>'}
-    ${serverConfig.cloud_dirs && serverConfig.cloud_dirs.length ? '<br>Cloud detecte : ' + serverConfig.cloud_dirs.map(d => d.name).join(', ') : ''}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="primary" onclick="forceSaveToServer()">Sauvegarder maintenant</button>
-      <button class="secondary" onclick="setBackupDir()">Changer le dossier</button>
-    </div>` : `<p style="color:var(--amber)">Serveur non detecte. Pour activer les sauvegardes sur fichier :</p>
-    <p style="font-size:12px;color:var(--muted)">1. Lancez <code>python3 serveur.py</code> au lieu de <code>python3 -m http.server</code><br>
-    2. Les sauvegardes iront dans votre dossier Proton Drive automatiquement<br>
-    3. Si Proton Drive n'est pas detecte, configurez le dossier manuellement</p>`}
+    <div class="settings-section"><h3>&#128241; Installation</h3>
+      <div class="setting-row"><div><div class="setting-label">Installer sur votre telephone</div><div class="setting-desc">iPhone : Safari > Partager > Sur l'ecran d'accueil · Android : Chrome > Menu > Installer</div></div><button class="btn-primary" onclick="installApp()">Installer</button></div>
     </div>
-    <div class="settings-section"><h3>Mises a jour automatiques</h3>
-    ${serverAvailable ? `<p style="font-size:12px;color:var(--muted)">Depot GitHub : ${serverConfig.github_repo ? esc(serverConfig.github_repo) : '<em>non configure</em>'}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="primary" onclick="checkForUpdate()">Verifier les mises a jour</button>
-      <button class="secondary" onclick="setGitHubRepo()">Configurer le depot</button>
-    </div>` : `<p style="color:var(--muted);font-size:12px">Disponible uniquement avec serveur.py</p>`}
+    <div class="settings-section"><h3>&#128190; Donnees</h3>
+      <div class="setting-row"><div><div class="setting-label">Sauvegarde automatique</div><div class="setting-desc">Les 5 dernieres sauvegardes sont conservees</div></div><button class="btn-primary" onclick="forceBackup()">Sauvegarder</button></div>
+      ${backups.length ? backups.map((b, i) => `<div class="backup-item"><span>${new Date(b.date).toLocaleString("fr-FR")} · ${b.count} el.</span><button class="btn-secondary" onclick="restoreBackup(${i})" style="padding:4px 10px;font-size:11px">Restaurer</button></div>`).join("") : "<p style='color:var(--muted);font-size:12px;padding:8px 0'>Aucune sauvegarde</p>"}
+      <div class="setting-row" style="margin-top:8px"><div><div class="setting-label">Export / Import</div><div class="setting-desc">Fichier JSON ou code de transfert</div></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 0">
+        <button class="btn-primary" onclick="exportData()">Exporter JSON</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Importer</button>
+        <button class="btn-secondary" onclick="generateTransferCode()">Code transfert</button>
+        <button class="btn-secondary" onclick="importTransferCode()">Coller code</button>
+        <button class="btn-danger" onclick="clearAll()">Tout effacer</button>
+      </div>
     </div>
-    <div class="settings-section"><h3>Historique des versions</h3>${CHANGELOG.map(e => `<div style="margin-bottom:10px"><strong style="color:var(--accent)">v${e.version}</strong> <span style="color:var(--muted);font-size:12px">(${e.date})</span><br><span style="font-size:13px">${e.notes}</span></div>`).join("")}</div>
-    <div class="settings-section"><h3>Theme</h3><p>Theme actuel : ${theme === "dark" ? "Sombre (Ocean)" : "Clair"}. Utilisez le bouton lune/soleil dans la barre laterale pour changer.</p></div>
-  </div>`;
+    <div class="settings-section"><h3>&#9729;&#65039; Sauvegarde Cloud</h3>
+      ${serverAvailable ? `<div class="setting-row"><div><div class="setting-label" style="color:var(--accent2)">&#10003; Serveur actif</div><div class="setting-desc">Dossier : ${esc(serverConfig.backup_dir_resolved || "non configure")}</div></div></div>
+      <div style="display:flex;gap:6px;padding:8px 0"><button class="btn-primary" onclick="forceSaveToServer()">Sauvegarder</button><button class="btn-secondary" onclick="setBackupDir()">Changer dossier</button></div>` : `<div class="setting-row"><div><div class="setting-label" style="color:var(--orange)">Serveur non detecte</div><div class="setting-desc">Lancez python3 serveur.py pour activer</div></div></div>`}
+    </div>
+    <div class="settings-section"><h3>&#128260; Mises a jour</h3>
+      ${serverAvailable ? `<div class="setting-row"><div><div class="setting-label">Depot GitHub</div><div class="setting-desc">${serverConfig.github_repo ? esc(serverConfig.github_repo) : 'Non configure'}</div></div></div>
+      <div style="display:flex;gap:6px;padding:8px 0"><button class="btn-primary" onclick="checkForUpdate()">Verifier</button><button class="btn-secondary" onclick="setGitHubRepo()">Configurer</button></div>` : `<p style="color:var(--muted);font-size:12px">Disponible avec serveur.py</p>`}
+    </div>
+    <div class="settings-section"><h3>&#9432; A propos</h3>
+      <div class="setting-row"><div><div class="setting-label">Version</div><div class="setting-desc">v${APP_VERSION} · Build ${APP_DATE}</div></div></div>
+      <div class="setting-row"><div><div class="setting-label">Theme</div><div class="setting-desc">Ocean (Bleu / Turquoise)</div></div></div>
+      <div class="setting-row"><div><div class="setting-label">Stockage</div><div class="setting-desc">localStorage · ${items.length} element(s) · Dep: ${totalDep.toFixed(0)} EUR · Rev: ${totalRev.toFixed(0)} EUR</div></div></div>
+      <div style="margin-top:12px"><strong style="font-size:12px">Modules :</strong></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px;margin-top:6px">${order.map(c => `<div style="background:var(--card-alt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px"><strong>${c}</strong><br><span style="color:var(--accent);font-size:10px">v${definitions[c].version}</span></div>`).join("")}</div>
+    </div>
+    <div class="settings-section"><h3>&#128220; Historique</h3>${CHANGELOG.map(e => `<div style="margin-bottom:8px"><strong style="color:var(--accent);font-size:12px">v${e.version}</strong> <span style="color:var(--muted);font-size:11px">(${e.date})</span><br><span style="font-size:12px">${e.notes}</span></div>`).join("")}</div>
+  `;
 }
 
 // === FORM ===
@@ -1014,8 +1034,8 @@ function fieldHTML(f) {
   let val = editing?.[key] ?? (key === "status" ? "A faire" : "");
   let inp;
   if (type === "select") inp = `<select name="${key}">${opts.map(o => `<option ${val === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
-  else if (type === "textarea") inp = `<textarea name="${key}" placeholder="Saisissez vos informations...">${esc(val)}</textarea>`;
-  else inp = `<input name="${key}" type="${type}" value="${esc(val)}" ${required ? "required" : ""} ${type === "number" ? 'step="any"' : ""} placeholder="${type === "number" ? "0" : ""}">`;
+  else if (type === "textarea") inp = `<textarea name="${key}" placeholder="...">${esc(val)}</textarea>`;
+  else inp = `<input name="${key}" type="${type}" value="${esc(val)}" ${required ? "required" : ""} ${type === "number" ? 'step="any"' : ""}>`;
   return `<div class="field"><label>${label}${required ? " *" : ""}</label>${inp}</div>`;
 }
 function editItem(id) {
@@ -1030,14 +1050,8 @@ function editItem(id) {
 }
 function closeForm() { document.getElementById("overlay").classList.remove("open"); }
 
-document.getElementById("newBtn").onclick = openForm;
 document.getElementById("closeBtn").onclick = closeForm;
 document.getElementById("cancelBtn").onclick = closeForm;
-document.getElementById("printBtn").onclick = () => window.print();
-document.getElementById("search").oninput = render;
-document.getElementById("statusFilter").onchange = render;
-document.getElementById("sortSelect").onchange = render;
-
 document.getElementById("itemForm").onsubmit = e => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target).entries());
@@ -1048,7 +1062,6 @@ document.getElementById("itemForm").onsubmit = e => {
   save(); closeForm(); nav(); render();
   toast("Element enregistre");
 };
-
 document.getElementById("deleteBtn").onclick = () => {
   if (editing && confirm("Supprimer cet element ?")) {
     items = items.filter(x => x.id !== editing.id);
@@ -1072,16 +1085,17 @@ function importData(input) {
       const d = JSON.parse(reader.result);
       if (!d || !Array.isArray(d.elements || d.items)) throw new Error("Fichier non reconnu");
       const imported = d.items || d.elements;
-      if (!confirm(`Remplacer les ${items.length} element(s) actuels par les ${imported.length} du fichier ?`)) return;
+      if (!confirm(`Remplacer les ${items.length} element(s) par les ${imported.length} du fichier ?`)) return;
       items = imported; save(); nav(); render();
       toast("Import reussi : " + items.length + " elements");
     } catch (e) { alert("Import impossible : " + e.message); }
   };
   reader.readAsText(file); input.value = "";
 }
+document.getElementById("importFile").onchange = function() { importData(this); };
 function clearAll() {
-  if (confirm("Effacer definitivement toutes les donnees de My Life OS ?")) {
-    items = []; save(); nav(); render(); toast("Toutes les donnees ont ete effacees");
+  if (confirm("Effacer toutes les donnees ?")) {
+    items = []; save(); nav(); render(); toast("Donnees effacees");
   }
 }
 function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; setTimeout(() => el.style.display = "none", 2500); }
